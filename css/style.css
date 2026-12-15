@@ -575,3 +575,15 @@ body[data-width="fit"] main{width:100%;max-width:none}
 .selected-weapon-stat span{font-size:.7rem}
 .selected-weapon-stat strong{font-size:.84rem;overflow-wrap:anywhere}
 .selected-weapon-requirements .selected-weapon-stat{min-height:32px;flex-direction:row;align-items:center;justify-content:space-between}
+
+/* Live weapon damage estimate */
+.selected-weapon-damage{grid-column:1/-1;margin-top:10px;padding-top:9px;border-top:1px solid var(--line,rgba(128,128,128,.2))}
+.weapon-damage-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line,rgba(128,128,128,.2));border-radius:10px;background:var(--panel2,rgba(128,128,128,.06))}
+.weapon-damage-total span{font-size:.78rem;color:var(--mute)}
+.weapon-damage-total strong{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.weapon-damage-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px}
+.weapon-damage-stat{display:flex;flex-direction:column;gap:3px;padding:8px 9px;border-radius:8px;background:var(--panel2,rgba(128,128,128,.05));min-width:0}
+.weapon-damage-stat span{font-size:.74rem}
+.weapon-damage-stat strong{font-size:.82rem;color:var(--accent)}
+.weapon-damage-stat small,.selected-weapon-damage-note{font-size:.68rem;color:var(--mute);line-height:1.4}
+.selected-weapon-damage-note{margin:7px 1px 0}
