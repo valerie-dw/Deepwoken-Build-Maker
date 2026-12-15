@@ -550,3 +550,20 @@ body[data-width="fit"] main{width:100%;max-width:none}
 @media(max-width:520px){.weapon-hybrid-filter{margin-left:0}}
 
 .weapon-card-source{display:block;margin-top:5px;color:var(--muted,#9aa3ad);font-size:.72rem;line-height:1.35}
+
+/* Current weapon summary card */
+.selected-weapon-box{margin:0 0 12px;padding:12px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--accent) 6%,var(--panel));min-width:0}
+.selected-weapon-empty{color:var(--mute);font-size:.86rem;text-align:center;padding:7px 4px}
+.selected-weapon-details[hidden]{display:none!important}
+.selected-weapon-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.selected-weapon-label{display:block;color:var(--mute);font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:3px}
+.selected-weapon-heading h3{margin:0;color:var(--ink);font:700 1.08rem/1.25 Spectral,Georgia,serif;overflow-wrap:anywhere}
+.selected-weapon-power{flex:none;padding:4px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.72rem;font-weight:700}
+.selected-weapon-type{margin:5px 0 9px;color:var(--mute);font-size:.78rem}
+.selected-weapon-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.selected-weapon-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:.78rem}
+.selected-weapon-stat span{color:var(--mute);overflow-wrap:anywhere}
+.selected-weapon-stat strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.selected-weapon-no-req,.selected-weapon-note{grid-column:1/-1;color:var(--mute);font-size:.76rem;padding:3px 1px}
+.selected-weapon-note{color:var(--accent)}
+.selected-weapon-source{margin:8px 0 0;color:var(--mute);font-size:.72rem;line-height:1.35}
