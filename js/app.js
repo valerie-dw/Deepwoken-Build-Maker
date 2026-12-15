@@ -3223,7 +3223,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(document
 document.querySelectorAll(".tab").forEach(function(b){b.addEventListener("click",function(){showTab(b.getAttribute("data-tab"))})});
 $("tfilter").addEventListener("input",renderTalents);
 $("tsel").addEventListener("change",renderTalents);
-var ls=document.createElement("section");ls.setAttribute("data-t","loadout");ls.innerHTML="<h2>Weapon</h2>";ls.appendChild($("weapon").closest(".row"));
+var ls=document.createElement("section");ls.setAttribute("data-t","loadout");ls.innerHTML="<h2>Weapon</h2>";ls.appendChild($("weaponPicker"));
 $("talents").closest("section").after(ls);
 
 // Local build metadata. The account area is intentionally a visual placeholder only.
