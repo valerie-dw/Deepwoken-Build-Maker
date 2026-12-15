@@ -906,7 +906,7 @@ var SAMPLE={
 var D=JSON.parse(JSON.stringify(SAMPLE));
 if(window.DEEPWOKEN_WEAPONS&&window.DEEPWOKEN_WEAPONS.length)D.weapons=window.DEEPWOKEN_WEAPONS.slice();
 var S={stats:{},weapon:"",oath:"",resonance:"",talents:[],mantras:[],multifaceted:false};
-var weaponDamageMode="pvp",weaponPveSettings={dvm:0,resistance:25,enemyHealth:1000};
+var weaponDamageMode="pvp",weaponPveSettings={dvm:0,resistance:25,enemyHealth:1000},weaponPvpSettings={physicalResistance:0};
 var $=function(id){return document.getElementById(id)};
 function byName(list,n){for(var i=0;i<list.length;i++)if(list[i].name===n)return list[i];return null}
 function reqText(r){var k=Object.keys(r||{});return k.length?k.map(function(s){return nm(s)+" "+r[s]}).join(", "):"no requirements"}
@@ -1295,22 +1295,32 @@ function renderWeaponDamage(w){
   var pve=weaponDamageMode==="pve",power=lvlE(total()),powerScaling=2.7+((power-1)/19)*4.86;
   var dvm=Math.max(-100,Math.min(1000,Number(weaponPveSettings.dvm)||0));
   var resistance=Math.max(0,Math.min(100,Number(weaponPveSettings.resistance)||0));
+  var physicalResistance=Math.max(0,Math.min(100,Number(weaponPvpSettings.physicalResistance)||0));
   var enemyHealth=Math.max(1,Math.min(10000000,Number(weaponPveSettings.enemyHealth)||1000));
   var pveMultiplier=powerScaling*(1+dvm/100),resistanceMultiplier=1-resistance/100;
   var finalMultiplier=pveMultiplier*resistanceMultiplier;
-  var finalDamage=result.damage*(pve?finalMultiplier:1);
+  var pvpResistanceMultiplier=1-physicalResistance/100;
+  var finalDamage=result.damage*(pve?finalMultiplier:pvpResistanceMultiplier);
   var damageBeforeResistance=result.damage*(pve?pveMultiplier:1);
   var summary=document.createElement("div");summary.className="weapon-damage-total";
-  var caption=document.createElement("span");caption.textContent=pve?"Estimated PvE damage per hit (after resistance)":"Estimated damage per hit";
+  var caption=document.createElement("span");caption.textContent=pve?"Estimated PvE damage per hit (after resistance)":"Estimated PvP physical damage per hit (after resistance)";
   var value=document.createElement("strong");value.textContent=finalDamage.toFixed(2);
   summary.appendChild(caption);summary.appendChild(value);host.appendChild(summary);
+  if(!pve){
+    var pvpControls=document.createElement("div");pvpControls.className="weapon-pve-controls";
+    var pvpLabel=document.createElement("label");pvpLabel.className="weapon-pve-field";pvpLabel.textContent="Physical resistance (%)";
+    var pvpInput=document.createElement("input");pvpInput.type="number";pvpInput.inputMode="decimal";pvpInput.dataset.pvpSetting="physicalResistance";pvpInput.value=String(physicalResistance);pvpInput.min="0";pvpInput.max="100";pvpInput.step="1";pvpInput.setAttribute("aria-label","Physical resistance (%)");pvpLabel.appendChild(pvpInput);pvpControls.appendChild(pvpLabel);host.appendChild(pvpControls);
+    var pvpFacts=document.createElement("div");pvpFacts.className="weapon-pve-facts";
+    [["Damage before resistance",result.damage.toFixed(2)],["Physical damage reduction",physicalResistance.toFixed(1)+"%"]].forEach(function(pair){var item=document.createElement("div");item.className="weapon-pve-fact";var label=document.createElement("span");label.textContent=pair[0];var val=document.createElement("strong");val.textContent=pair[1];item.appendChild(label);item.appendChild(val);pvpFacts.appendChild(item)});
+    host.appendChild(pvpFacts);
+  }
   if(pve){
     var controls=document.createElement("div");controls.className="weapon-pve-controls";
     function addField(labelText,key,value,min,max,step){
       var label=document.createElement("label");label.className="weapon-pve-field";label.textContent=labelText;
       var input=document.createElement("input");input.type="number";input.inputMode="decimal";input.dataset.pveSetting=key;input.value=String(value);input.min=String(min);input.max=String(max);input.step=String(step);input.setAttribute("aria-label",labelText);label.appendChild(input);controls.appendChild(label);
     }
-    addField("Damage vs. Monsters (%)","dvm",dvm,-100,1000,1);
+    addField("DvM (%)","dvm",dvm,-100,1000,1);
     addField("Enemy resistance (%)","resistance",resistance,0,100,1);
     addField("Enemy health","enemyHealth",enemyHealth,1,10000000,100);
     host.appendChild(controls);
@@ -1322,7 +1332,7 @@ function renderWeaponDamage(w){
   }
   var grid=document.createElement("div");grid.className="weapon-damage-breakdown";
   result.scaling.forEach(function(x){
-    var current=Number(S.stats[x.key])||0,perPoint=result.base*0.75*x.scale/1000*result.proficiencyFactor*(pve?finalMultiplier:1);
+    var current=Number(S.stats[x.key])||0,perPoint=result.base*0.75*x.scale/1000*result.proficiencyFactor*(pve?finalMultiplier:pvpResistanceMultiplier);
     var row=document.createElement("div");row.className="weapon-damage-stat";
     var name=document.createElement("span");name.textContent=nm(x.key)+" ("+current+" invested · "+x.scale+" scaling)";
     var gain=document.createElement("strong");gain.textContent="+"+perPoint.toFixed(3)+" damage / point";
@@ -1341,7 +1351,7 @@ function renderWeaponDamage(w){
   var note=document.createElement("p");note.className="selected-weapon-damage-note";
   note.textContent=pve
     ?"PvE formula: weapon damage × [2.7 + ((Power − 1) ÷ 19 × 4.86)] × (1 + DVM ÷ 100) × (1 − enemy resistance ÷ 100). Per-stat gains include Power, DVM and resistance. M1 estimate only; excludes stars, gear damage modifiers, penetration, bleed and procs."
-    :"Formula: base damage × [1 + (0.75 × total stat×scaling ÷ 1000) × (1 + Proficiency × 0.065)]. Uses your current attributes and Proficiency. Excludes damage stars, scaling rings, modifiers, target resistance, and separate bleed damage.";
+     :"PvP formula: weapon damage × (1 − physical resistance ÷ 100). Resistance reduces physical damage after stat scaling and Proficiency. Excludes damage stars, scaling rings, other modifiers, and separate bleed damage.";
   host.appendChild(note);
 }
 function renderSelectedWeapon(){
@@ -1533,6 +1543,8 @@ if($("selectedWeaponDamage")){
     weaponDamageMode=b.dataset.damageMode==="pve"?"pve":"pvp";renderSelectedWeapon();
   });
   $("selectedWeaponDamage").addEventListener("change",function(e){
+    var pvpInput=e.target.closest("[data-pvp-setting]");
+    if(pvpInput){var pvpValue=Number(pvpInput.value);if(!isFinite(pvpValue))pvpValue=0;weaponPvpSettings.physicalResistance=Math.max(0,Math.min(100,pvpValue));renderSelectedWeapon();return;}
     var input=e.target.closest("[data-pve-setting]");if(!input)return;
     var key=input.dataset.pveSetting,value=Number(input.value);
     if(!isFinite(value))value=key==="enemyHealth"?1000:0;
