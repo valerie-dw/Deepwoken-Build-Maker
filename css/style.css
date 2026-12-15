@@ -541,3 +541,10 @@ body[data-width="fit"] main{width:100%;max-width:none}
 .weapon-card-req{color:var(--ink);opacity:.82}
 .weapon-empty{grid-column:1/-1;margin:0;padding:18px 8px;text-align:center;color:var(--mute);font-size:.88rem}
 @media(max-width:380px){.weapon-list{grid-template-columns:minmax(0,1fr)}.weapon-picker{padding:10px}}
+
+/* Weapon type subcategories and mixed-stat filter. */
+.weapon-subcategories{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 12px;padding:9px 0;border-top:1px solid var(--line)}
+.weapon-subcategory-label{width:100%;font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.weapon-hybrid-filter{margin-left:auto;border-style:dashed}
+.weapon-hybrid-filter.is-active{border-style:solid}
+@media(max-width:520px){.weapon-hybrid-filter{margin-left:0}}
