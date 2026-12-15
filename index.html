@@ -59,6 +59,15 @@
   <div id="stats"></div>
     <div class="budget" id="budget"></div>
     <div class="weapon-picker" id="weaponPicker">
+      <div class="selected-weapon-box" id="selectedWeaponBox" aria-live="polite" aria-label="Selected weapon details">
+        <div class="selected-weapon-empty" id="selectedWeaponEmpty">No weapon selected</div>
+        <div class="selected-weapon-details" id="selectedWeaponDetails" hidden>
+          <div class="selected-weapon-heading"><div><span class="selected-weapon-label">Currently selected</span><h3 id="selectedWeaponName"></h3></div><span class="selected-weapon-power" id="selectedWeaponPower" hidden></span></div>
+          <p class="selected-weapon-type" id="selectedWeaponType"></p>
+          <div class="selected-weapon-stats" id="selectedWeaponStats"></div>
+          <p class="selected-weapon-source" id="selectedWeaponSource" hidden></p>
+        </div>
+      </div>
       <div class="weapon-picker-head">
         <div><h3 class="weapon-picker-title">Choose your weapon</h3><p class="note">Browse the catalogue or search by weapon name and type.</p></div>
         <span class="weapon-count" id="weaponCount"></span>
