@@ -25,17 +25,17 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check js/ui_helpers.min.js
-          node --check js/talents.min.js
+          node --check js/talents.min.js\n          node --check js/weapons.js
           node --check js/app.min.js
       - name: Verify optimized files and HTML references
         run: |
           test -s css/style.min.css
           test -s js/ui_helpers.min.js
-          test -s js/talents.min.js
+          test -s js/talents.min.js\n          test -s js/weapons.js
           test -s js/app.min.js
           grep -q 'css/style.min.css' index.html
           grep -q 'js/ui_helpers.min.js' index.html
-          grep -q 'js/talents.min.js' index.html
+          grep -q 'js/talents.min.js' index.html\n          grep -q 'js/weapons.js' index.html
           grep -q 'js/app.min.js' index.html
       - name: Commit optimized assets and original backups
         run: |
