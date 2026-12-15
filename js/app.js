@@ -1296,7 +1296,7 @@ function renderWeaponPicker(){
   var q=String(($("weaponSearch")&&$("weaponSearch").value)||"").trim().toLowerCase();
   var all=D.weapons||[];
   var typed=all.filter(function(w){return weaponTypeFilter==="all"||w.type===weaponTypeFilter});
-  var cats=Array.from(new Set(typed.map(function(w){return w.category||"Other"}))).sort(function(a,b){return a.localeCompare(b)});
+  var cats=Array.from(new Set(typed.map(function(w){return w.category||"Other"}))).filter(function(cat){return cat!=="Elemental"}).sort(function(a,b){return a.localeCompare(b)});
   var hasElemental=typed.some(weaponHasAttunement);
   if(hasElemental)cats.unshift("Elemental");
   if(weaponCategoryFilter!=="all"&&cats.indexOf(weaponCategoryFilter)<0)weaponCategoryFilter="all";
