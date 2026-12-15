@@ -1341,8 +1341,7 @@ function renderWeaponDamage(w){
   var note=document.createElement("p");note.className="selected-weapon-damage-note";
   note.textContent=pve
     ?"PvE formula: weapon damage × [2.7 + ((Power − 1) ÷ 19 × 4.86)] × (1 + DVM ÷ 100) × (1 − enemy resistance ÷ 100). Per-stat gains include Power, DVM and resistance. M1 estimate only; excludes stars, gear damage modifiers, penetration, bleed and procs."
-    ?"Formula: base damage × [1 + (0.75 × total stat×scaling ÷ 1000) × (1 + Proficiency × 0.065)]. Uses your current attributes and Proficiency. Excludes damage stars, scaling rings, modifiers, target resistance, and separate bleed damage."
-    ;
+    :"Formula: base damage × [1 + (0.75 × total stat×scaling ÷ 1000) × (1 + Proficiency × 0.065)]. Uses your current attributes and Proficiency. Excludes damage stars, scaling rings, modifiers, target resistance, and separate bleed damage.";
   host.appendChild(note);
 }
 function renderSelectedWeapon(){
