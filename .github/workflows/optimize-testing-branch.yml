@@ -1,6 +1,7 @@
 name: Build optimized testing branch
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - optimize/minify-test
