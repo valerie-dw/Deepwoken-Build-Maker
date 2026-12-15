@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deepwoken Build Maker</title>
+<meta name="claude:search" content="A build planner for the Roblox game Deepwoken. Type a goal, get a stat spread, weapon, oath and talents, then see which requirements are met. Currently runs on editable sample data. Similar to a character build calculator or planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-tab="build">
+<main>
+<div class="topbar"><button id="settingsBtn" class="ghost" type="button" aria-pressed="false" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+<div class="head"><h1>Deepwoken build maker</h1></div>
+<p class="sub">Describe the build you want. The page picks a weapon, oath and talents, then checks every requirement.</p>
+
+<div class="prompt">
+  <div class="promptInputRow">
+    <input id="prompt" type="text" aria-label="Build goal" placeholder="e.g. mobile sword build with high burst">
+    <button id="clear" class="ghost" type="button" aria-label="Clear build" title="Clear build"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+  </div>
+  <div class="promptActions">
+  <button id="make" class="make-build-icon" type="button" aria-label="Make Build" title="Make Build">Make Build</button>
+  </div>
+</div>
+<p class="note" id="parsed" style="margin-top:-12px;margin-bottom:18px"></p>
+
+<section id="buildMetaBox" aria-label="Build details">
+  <div id="buildUser" aria-label="Current user">
+    <div id="buildUserAvatar" aria-hidden="true"></div>
+    <span id="buildUserName">Anonymous</span>
+  </div>
+  <div id="buildMetaActions">
+    <button id="buildFavourite" class="ghost" type="button" aria-pressed="false" aria-label="Add build to favourites" title="Add build to favourites">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>
+    </button>
+  </div>
+  <div id="buildMetaFields">
+    <input id="buildMetaName" type="text" maxlength="60" placeholder="Untitled build" aria-label="Build name" autocomplete="off">
+    <textarea id="buildMetaDescription" maxlength="300" placeholder="Add a description for this build..." aria-label="Build description"></textarea>
+  </div>
+</section>
+
+<div class="tabs" role="tablist"><button class="tab" data-tab="build" role="tab">Stats</button><button class="tab" data-tab="talents" role="tab">Talents <span id="tcount"></span></button><button class="tab" data-tab="loadout" role="tab">Weapon</button><button class="tab" data-tab="data" role="tab">Data</button></div>
+<div id="builderLayout">
+<div class="grid">
+  <section>
+    <h2 id="statsTitle">Stats</h2>
+    <div id="idbox" class="idbox">
+    <label>Origin<select id="origin"></select></label>
+    <label>Aspect<select id="race"></select></label>
+    <label>Oath<select id="oath"></select></label>
+    <label>Murmur<select id="murmur"></select></label>
+    <label>Bell<select id="resonance"></select></label>
+    <label class="mf-toggle"><input id="multifaceted" type="checkbox"> Multifaceted</label>
+    <div class="note" id="raceNote"></div>
+  </div>
+  <div id="stats"></div>
+    <div class="budget" id="budget"></div>
+    <div class="row">
+      <label>Weapon<select id="weapon"></select></label>
+      
+    </div>
+  </section>
+
+  <section>
+    <h2>Talents</h2>
+    <div class="row talentFilters"><input id="tfilter" type="search" placeholder="Filter by name or tag" aria-label="Filter talents" style="flex:1 1 200px"><label style="flex:0 0 auto;display:flex;gap:6px;align-items:center"><input type="checkbox" id="tsel" style="min-height:0"> Selected only</label><div class="tcontrols talentFilterControls"><button type="button" class="ghost" id="tExpand">Expand all</button><button type="button" class="ghost" id="tCollapse">Collapse all</button></div></div>
+    <div class="talentLayout">
+      <div class="talentBrowse">
+        <div class="talentPanelHead">
+          <h3 class="talentPanelTitle">Talent list</h3>
+        </div>
+        <div id="talents"></div>
+      </div>
+      <aside class="chosen" id="chosenBox">
+        <div class="chosenHead"><h3 id="chosenTitle">Chosen talents (0)</h3><button type="button" class="ghost" id="chosenClear" hidden>Clear all</button></div>
+        <p class="note" id="chosenEmpty" style="margin:8px 0 0">No talents chosen yet. Select talents from the list.</p>
+        <div id="chosenList"></div>
+        <p class="note" id="preLegend" hidden style="margin:10px 0 0"><span class="preic" style="margin:0 4px 0 0"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 2.5v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Must be obtained before the shrine.</p>
+      </aside>
+    </div>
+  </section>
+</div>
+<div id="shrineScrollWrap">
+<section style="margin-top:20px" id="shrineBox">
+  <div class="shrine-title-row"><div class="subpanel-title-group"><h2>Shrine of Order</h2><div class="ego-info"><button class="ego-info-trigger" type="button" aria-expanded="false" aria-label="Shrine of Order information" title="Shrine of Order information">?</button><div class="ego-info-pop" role="tooltip"><b>How it works</b><p>Shrine of Order redistributes your invested attribute points, allowing you to reshape your build while respecting the shrine’s attribute limits and requirements.</p><p>Review your pre-shrine and post-shrine values before applying it. Your selected talents and build requirements may affect which attributes can be reduced.</p></div></div></div><button id="shrineMoveBtn" class="ghost" type="button" aria-label="Move Shrine of Order beside the builder" aria-pressed="false" title="Move Shrine of Order beside the builder">→</button></div>
+  <div class="shrinebtns">
+    <button id="shrineGo" type="button">Shrine of Order</button>
+    <div class="snap"><span class="snaplab">Pre-shrine</span><button id="savePre" class="ghost" type="button">Save</button><button id="loadPre" class="ghost" type="button">Load</button></div>
+    <div class="snap"><span class="snaplab">Post-shrine</span><button id="savePost" class="ghost" type="button">Save</button><button id="loadPost" class="ghost" type="button">Load</button></div>
+    <button id="resetBuild" class="ghost warn" type="button">Reset build</button>
+  </div>
+  <div id="shrineBody">
+    <div style="overflow-x:auto" id="shrineTable"></div>
+  </div>
+</section>
+
+<div class="shrine-extra-box" data-t="build">
+    <div class="shrine-extra-head"><strong>Additional options</strong><button id="shrineExtraToggle" class="ghost" type="button" aria-expanded="true" aria-controls="shrineExtraContent" aria-label="Minimize additional options" title="Minimize additional options">⌄</button></div>
+    <div id="shrineExtraContent">
+      <section class="shrine-subpanel" id="blasphemyPanel">
+  <div class="subpanel-head"><div class="subpanel-title-group"><h2>Shrine of Blasphemy</h2><div class="ego-info">
+    <button class="ego-info-trigger" type="button" aria-expanded="false" aria-label="Shrine of Blasphemy information" title="Shrine of Blasphemy information">?</button>
+    <div class="ego-info-pop" role="tooltip"><b>How it works</b><p>Including Shrine of Blasphemy adds 45 bonus points toward your next Power level. These points count toward level progression but cannot be spent on attributes.</p><p>Your first level after enabling it requires 60 total points: the 45-point bonus plus the usual 15 points. Each later level requires the usual 15 points. You must be at least Power 1 to use it.</p></div>
+  </div></div><button class="ghost subpanel-toggle" type="button" aria-expanded="true" aria-controls="blasphemyContent" aria-label="Collapse Shrine of Blasphemy">⌄</button></div>
+  <div class="subpanel-content" id="blasphemyContent">
+    <label style="display:block"><input type="checkbox" id="blasOn" style="min-height:0"> Include Shrine of Blasphemy</label>
+    <p class="note" id="shrineMsg"></p>
+  </div>
+</section>
+<section class="shrine-subpanel" id="egoPanel">
+  <div class="ego-head">
+    <h2>Shrine of Mastery</h2>
+    <div class="ego-info">
+      <button class="ego-info-trigger" type="button" aria-expanded="false" aria-label="Shrine of Mastery information" title="Shrine of Mastery information">?</button>
+      <div class="ego-info-pop" role="tooltip"><b>How it works</b><p>Reduce an eligible attribute by 1 investment point. This refunds 1 Attribute Point and grants 1 Free Training point. You can use it up to 3 times.</p><p>Only investment points can be removed; racial innate bonuses are excluded. Selected talents' direct attribute requirements are protected. Talent category and Oath requirements do not block removal.</p></div>
+    </div>
+    <button class="ghost subpanel-toggle" type="button" aria-expanded="true" aria-controls="masteryContent" aria-label="Collapse Shrine of Mastery">⌄</button>
+    
+  </div>
+  
+<script src="js/ui_helpers.js"></script>
+
+  <div class="subpanel-content" id="masteryContent">
+  <div class="ego-controls">
+    <button id="egoUse" type="button">Use Shrine</button>
+  </div>
+  <p class="note ego-status" id="egoStatus" aria-live="polite"></p>
+  <div class="ego-counters"><b id="egoUses">3 / 3 uses</b><b id="egoFree">0 Free Training points</b></div>
+  <div hidden aria-hidden="true">
+    <input type="checkbox" id="egoPendingHand">
+    <input type="checkbox" id="egoWhisper">
+  </div>
+  </div>
+    </div>
+</div>
+</div>
+
+<div id="masteryPreview" role="presentation" aria-hidden="true">
+  <section class="mastery-dialog" role="dialog" aria-modal="true" aria-labelledby="masteryPreviewTitle" aria-describedby="masteryPreviewDesc">
+    <div class="mastery-dialog-head"><h2 id="masteryPreviewTitle">Current Build</h2><button id="masteryPreviewClose" class="ghost" type="button" aria-label="Close preview">&times;</button></div>
+    <p id="masteryPreviewDesc" class="mastery-build-meta"></p>
+    <div id="masteryPreviewStats" class="mastery-stat-groups"></div>
+    <div class="mastery-actions"><button id="masteryPreviewCancel" class="ghost" type="button">Cancel</button><button id="masteryPreviewConfirm" type="button">Confirm Use Shrine</button></div>
+  </section>
+</div>
+<section id="settingsBox" class="drawer" role="dialog" aria-label="Settings" aria-hidden="true">
+  <div class="drawhead"><h2>Settings</h2><button id="settingsClose" class="ghost" type="button" aria-label="Close settings">&times;</button></div>
+  <div class="errbox" id="aiErrBox" role="alert" hidden>
+    <h3>The AI could not answer your last request</h3>
+    <p id="aiErrMsg"></p>
+    <p class="note" id="aiErrHelp"></p>
+    <p class="note">The normal keyword builder made your build instead, so nothing was lost.</p>
+    <div class="btns"><button id="aiErrDismiss" class="ghost" type="button">Dismiss</button></div>
+  </div>
+  <div class="setcard">
+    <div class="helphead settings-card-head"><h3><svg class="settings-heading-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64 7.06 7.06m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 11h.01M14 11h.01M10 14h4"/></svg>AI mode</h3><div class="settings-card-actions"><button id="aiHelpBtn" class="helpbtn ghost" type="button" aria-label="How to set up AI mode" aria-expanded="false" aria-controls="aiHelp">?</button><button type="button" class="ghost settings-collapse-toggle" data-settings-toggle="aiModeSettingsBody" aria-expanded="true" aria-controls="aiModeSettingsBody" aria-label="Collapse AI mode settings">⌄</button></div></div>
+    <div id="aiModeSettingsBody" class="settings-card-body">
+    <div id="aiHelp" class="helpbox" hidden>
+      <h4>Setting up AI mode</h4>
+      <ol>
+        <li>Pick a <b>Provider</b> below. <b>Free</b> needs no key, so you can skip to step 4, but it is slower and less smart.</li>
+        <li>Get an API key from that provider. You need an account with some credit on it:
+          <ul>
+            <li>Anthropic: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">console.anthropic.com</a></li>
+            <li>OpenAI: <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com</a></li>
+            <li>Google Gemini: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com</a></li>
+            <li>OpenRouter: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai</a></li>
+            <li>Groq: <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com</a></li>
+            <li>Other: any service that follows the OpenAI chat format. Also type its Base URL, and a model name.</li>
+          </ul></li>
+        <li>Paste the key into <b>API key</b> and press <b>Test key</b>. It checks the key looks right for that provider, loads the models and tries it. Then tap the Model box to pick one, or type a name yourself.</li>
+        <li>Press <b>Auto</b> next to the Model box to let the page try your available models one by one, smallest and most stable first, and fill in the first one that answers. Or pick a model yourself. Then press <b>Test key</b> to check that the chosen model works.</li>
+        <li>Tick <b>Use AI mode</b> and press <b>Save</b>. Tick <b>Remember key</b> first if you want it kept in this browser.</li>
+        <li>Type what you want in the box at the top, like "icy spear build with high agility", "a tanky support", or "a build like Zuko from Avatar", and press <b>Make build</b>.</li>
+      </ol>
+            <h4>Privacy and details</h4>
+      <p class="note">Your key stays in this browser and is sent only to the provider you pick, along with your prompt and the weapon, oath and talent list. With Online research on, the character's name is also searched on Wikipedia, a Fandom wiki for their series or game, and Reddit. Anyone using this page needs their own key.</p>
+      <p class="note">The Free option uses a public service (Pollinations). It works in small steps with short waits, so a build takes one to three minutes. Press Stop to build with what has finished; the Time limit does the same when it runs out. It spots characters from wording like "a build like Zuko".</p>
+      <p class="note">If AI mode fails for any reason, the normal keyword builder runs instead. "Other" works with any OpenAI-format service, including local servers.</p>
+      <p class="note">If the AI can't be reached, the normal keyword builder runs and a note under the prompt says why. Never share your key with anyone.</p>
+    </div>
+    <p class="note" style="margin-top:0">Lets an AI read your prompt, so wording like "a tanky fire mage with a spear" works. The builder still does the point math.</p>
+    <div class="setrow"><label for="aiOn">Use AI mode</label><span><input type="checkbox" id="aiOn"></span></div>
+    <div class="setrow"><label for="aiResearch">Online research</label><span><input type="checkbox" id="aiResearch"></span></div>
+    <div class="ai-providers-head"><div><b>AI Providers</b><p class="note">Add a box for each provider or API key. Free needs no key; API providers can be added more than once. Valerie tries the next box if a provider is rate-limited.</p></div><button id="aiProviderAdd" class="ghost" type="button" aria-label="Add provider">+</button></div>
+    <div id="aiProviderCards" class="ai-provider-cards"></div>
+    <div class="setrow" id="aiProvLegacyRow" hidden><label for="aiProv">Provider</label><select id="aiProv"></select></div>
+    <p class="note aifree" id="aiFreeNote" hidden>No key needed. Slower and less smart than paid options; a build takes 1 to 3 minutes.</p>
+    <div class="setrow" id="aiBudgetRow" hidden><label for="aiBudget">Time limit</label><span class="ai-budget-control"><input id="aiBudget" type="range" min="1" max="10" step="1" style="width:100%;min-height:0;padding:0"><span class="note"><output id="aiBudgetValue" for="aiBudget">4</output> minutes</span></span></div>
+    <div class="setrow" id="aiUrlRow" hidden><label for="aiUrl">Base URL</label><input id="aiUrl" type="text" spellcheck="false" placeholder="https://your-host/v1"></div>
+    <div class="setrow" id="aiKeyRow"><label for="aiKey">API key</label><span class="modelwrap"><input id="aiKey" type="password" autocomplete="off" spellcheck="false"><button id="aiTest" class="ghost" type="button">Test key</button></span></div>
+    <div class="setrow" id="aiModelLegacyRow"><label for="aiModel">Model</label><span class="modelwrap"><input id="aiModel" type="text" spellcheck="false" list="aiModelList" autocomplete="off"><button id="aiAuto" class="ghost" type="button" title="Try the available models and pick the first stable one that answers">Auto</button></span><datalist id="aiModelList"></datalist></div>
+    <div class="setrow" id="aiRememberRow"><label for="aiRemember">Remember key</label><span><input type="checkbox" id="aiRemember"></span><span class="note rowdesc">Saved in this browser only. Leave off on a shared computer.</span></div>
+    <div class="btns ai-save-actions"><button id="aiSave" type="button">Save</button><button id="aiSaveProfiles" type="button">Save AI Settings</button><button id="aiForget" class="ghost ai-remove-key" type="button" title="Clear every saved provider key and API key field" aria-label="Remove all keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m2 0-.9 14H6.9L6 6m4 4v6m4-6v6"/></svg><span>Remove all keys</span></button></div>
+    <p class="aistate" id="aiState" role="status"></p>
+    <p class="note">Your key stays in this browser. Tap ? for privacy details.</p>
+    </div>
+  </div>
+  <div class="setcard" id="builderConfigSettings">
+    <div class="settings-card-head"><h3>Builder Config</h3><button type="button" class="ghost settings-collapse-toggle" data-settings-toggle="builderConfigSettingsBody" aria-expanded="true" aria-controls="builderConfigSettingsBody" aria-label="Collapse Builder Config">⌄</button></div>
+    <div id="builderConfigSettingsBody" class="settings-card-body">
+    <p class="note" style="margin-top:0">Customize how talent information is displayed in the builder.</p>
+    <div class="setrow"><label for="showPrerequisiteTalents">Show Prerequisite Talents</label><span><input type="checkbox" id="showPrerequisiteTalents" checked></span></div>
+    <div class="setrow"><label>Talent Popup Position</label><span class="builder-scale-options" id="talentPopupPositionOptions" role="group" aria-label="Talent popup position"><button type="button" class="ghost" data-popup-position="cursor" aria-pressed="true">Cursor</button><button type="button" class="ghost" data-popup-position="right" aria-pressed="false">Right</button></span></div>
+    <div class="setrow"><label for="allAnimations">Animations</label><span><input type="checkbox" id="allAnimations" checked></span></div>
+    <div class="setrow"><label>GUI Size</label><span class="builder-scale-options" id="builderGuiScaleOptions" role="group" aria-label="GUI size"><button type="button" class="ghost" data-gui-scale="small" aria-pressed="true">S</button><button type="button" class="ghost" data-gui-scale="normal" aria-pressed="false">M</button><button type="button" class="ghost" data-gui-scale="large" aria-pressed="false">L</button></span></div>
+    <div id="builderScaleConfirm" class="builder-scale-confirm" hidden role="status" aria-live="polite"><span id="builderScaleConfirmText">Keep this GUI size?</span><button type="button" id="builderScaleKeep">Keep size</button><span class="builder-scale-countdown" id="builderScaleCountdown">9s</span></div>
+    <p class="note" style="margin-top:-5px">Choose a preset size for the entire builder interface. Your choice is saved in this browser.</p>
+    </div>
+  </div>
+  <div class="setcard" id="themeSettings">
+    <div class="settings-card-head"><h3><svg class="settings-heading-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.5 1.5 0 0 1 1.1-2.5H18a3 3 0 0 0 3-3c0-5.1-4-9.2-9-9.2Z"/><path d="M7.5 10h.01M10 6.8h.01M15 7.5h.01M17.5 11h.01"/></svg>Color themes</h3><button type="button" class="ghost settings-collapse-toggle" data-settings-toggle="themeSettingsBody" aria-expanded="true" aria-controls="themeSettingsBody" aria-label="Collapse Color themes">⌄</button></div>
+    <div id="themeSettingsBody" class="settings-card-body">
+    <p class="note" style="margin-top:0">Choose a palette for the builder. Your choice is saved in this browser.</p>
+    <div class="palette-grid" role="group" aria-label="Color theme presets">
+      <button class="palette-choice" type="button" data-palette-choice="classic" aria-pressed="true"><span class="palette-swatches"><i style="background:#efebdd"></i><i style="background:#f7f4ea"></i><i style="background:#1f6f6b"></i></span>Classic</button>
+      <button class="palette-choice" type="button" data-palette-choice="abyss" aria-pressed="false"><span class="palette-swatches"><i style="background:#0b121c"></i><i style="background:#121f2d"></i><i style="background:#4b9ab2"></i></span>Abyss</button>
+      <button class="palette-choice" type="button" data-palette-choice="ember" aria-pressed="false"><span class="palette-swatches"><i style="background:#1b1413"></i><i style="background:#271b19"></i><i style="background:#d8794d"></i></span>Ember</button>
+      <button class="palette-choice" type="button" data-palette-choice="verdant" aria-pressed="false"><span class="palette-swatches"><i style="background:#101b17"></i><i style="background:#182820"></i><i style="background:#75ad7c"></i></span>Verdant</button>
+      <button class="palette-choice" type="button" data-palette-choice="violet" aria-pressed="false"><span class="palette-swatches"><i style="background:#171322"></i><i style="background:#241c33"></i><i style="background:#a88be0"></i></span>Visceral</button>
+      <button class="palette-choice" type="button" data-palette-choice="frost" aria-pressed="false"><span class="palette-swatches"><i style="background:#17232b"></i><i style="background:#202f39"></i><i style="background:#8bb9c9"></i></span>Frost</button>
+      <button class="palette-choice" type="button" data-palette-choice="rose" aria-pressed="false"><span class="palette-swatches"><i style="background:#21171e"></i><i style="background:#30212b"></i><i style="background:#d17ca4"></i></span>Rose</button>
+      <button class="palette-choice" type="button" data-palette-choice="custom" aria-pressed="false"><span class="palette-swatches"><i style="background:#263238"></i><i style="background:#455a64"></i><i style="background:#80cbc4"></i></span>Custom</button>
+    </div>
+    <div class="custom-palette" id="customPaletteControls" hidden aria-label="Custom theme colors">
+      <label class="custom-color" for="customBg">Background <input type="color" id="customBg" value="#17232b"></label>
+      <label class="custom-color" for="customPanel">Panels <input type="color" id="customPanel" value="#202f39"></label>
+      <label class="custom-color" for="customInk">Text <input type="color" id="customInk" value="#e3edf1"></label>
+      <label class="custom-color" for="customAccent">Accent <input type="color" id="customAccent" value="#8bb9c9"></label>
+      <div class="custom-reset-wrap"><button id="customColorReset" class="ghost custom-reset" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg>Reset</button></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+
+
+<div id="aiChatCompact" hidden>
+  <form id="aiChatCompactForm"><textarea id="aiChatCompactInput" rows="1" placeholder="Talk to Valerie about anything..." aria-label="Message Valerie"></textarea><button id="aiChatCompactSend" class="ghost ai-icon-button" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
+  <button id="aiChatToggle" class="ghost ai-icon-button" type="button" aria-label="Open Valerie chat" aria-expanded="false" aria-controls="aiChatPanel" title="Open chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.5a2.5 2.5 0 0 1-1-2z"/></svg></button>
+</div>
+
+<section id="aiChatPanel" role="dialog" aria-label="Valerie chat" aria-hidden="true" hidden>
+  <div class="drawhead" id="aiChatDrag"><h2>Valerie</h2><div style="display:flex;gap:6px;align-items:center"><button id="aiChatClear" class="ghost ai-icon-button" type="button" title="Clear conversation" aria-label="Clear conversation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m2 0-1 14H7L6 6m4 4v6m4-6v6"/></svg></button><button id="aiChatClose" class="ghost ai-icon-button" type="button" aria-label="Close AI build chat" title="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
+  <div id="aiChatHistoryView" hidden></div>
+  <div id="aiChatMessages" role="log" aria-live="polite" aria-relevant="additions text"><div id="aiChatIntro">Chat with me about anything, or ask me to help with your Deepwoken build. I can answer general questions and make build changes when you ask.</div></div>
+  <div id="aiChatStatus" aria-live="polite"></div>
+  <div id="aiChatResumeWrap" hidden style="padding:0 12px 8px"><button id="aiChatResume" class="ghost" type="button" style="width:100%">Resume last request</button></div>
+  <form id="aiChatComposer"><textarea id="aiChatInput" rows="1" placeholder="Talk to me about anything..." aria-label="Message Valerie"></textarea><button id="aiChatSend" class="ghost ai-icon-button" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><button id="aiChatHistoryToggle" class="ghost ai-icon-button" type="button" aria-label="Preview chat history" title="Preview chat history" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h10"/><path d="m17 17 2 2 4-4"/></svg></button></form>
+</section>
+
+<button id="buildCheckToggle" class="ghost" type="button" aria-label="Build checker: checking status" aria-expanded="false" aria-controls="buildCheckPanel" title="Build checker">
+  <svg class="checkIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 12h8M8 16h5"/></svg>
+  <span class="errorMark" aria-hidden="true">!</span>
+  <span class="checkState" id="buildCheckState" aria-hidden="true">…</span>
+</button>
+<section id="buildCheckPanel" role="dialog" aria-label="Build checker" aria-hidden="true" hidden>
+  <div class="drawhead"><h2>Build check</h2><button id="buildCheckClose" class="ghost" type="button" aria-label="Close build checker">&times;</button></div>
+  <div id="status"></div>
+  <ul class="issues" id="issues"></ul>
+  <div class="row" style="margin:10px 0 0"><button id="autoFix" type="button" hidden>Auto-fix requirements</button><button id="undoFix" type="button" class="ghost" hidden>Undo auto-fix</button></div>
+  <p class="note" id="fixMsg" style="margin-top:8px"></p>
+</section>
+
+<details id="dataPanel">
+  <summary>Data (edit to add real talents, weapons and oaths)</summary>
+  <p class="note">JSON. Requirements are minimum stat values. Talents can list prereqs and excludes by name. Tags drive the prompt matching.</p>
+  <textarea id="data" spellcheck="false" aria-label="Game data JSON"></textarea>
+  <div class="row" style="margin-top:8px"><button id="apply">Apply data</button><span id="dataMsg" class="note" style="align-self:center"></span></div>
+</details>
+</main>
+
+<script src="js/talents.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
