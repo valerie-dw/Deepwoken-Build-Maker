@@ -1264,28 +1264,11 @@ function fillSelect(id,list,cur){
 }
 var weaponTypeFilter="all",weaponCategoryFilter="all",weaponHybridFilter=false;
 function weaponIsHybrid(w){var req=w.req||{};return ["HVY","MED","LHT"].filter(function(k){return Number(req[k])>0}).length>1}
-function weaponStyleIcon(name){
-  var files={
-    "Legion Kata":"LegionKataIcon.png",
-    "Jus Karita":"JusKaritaIcon.png",
-    "Way of Navae":"WayOfNavaeIcon.png"
-  };
-  return files[name]?"https://deepwoken.fandom.com/wiki/Special:FilePath/"+encodeURIComponent(files[name]):"";
-}
-function makeWeaponStyleIcon(name,className){
-  var src=weaponStyleIcon(name);if(!src)return null;
-  var img=document.createElement("img");img.className=className;img.src=src;img.alt=name+" character creation icon";img.loading="lazy";
-  img.addEventListener("error",function(){img.hidden=true;});
-  return img;
-}
 function renderSelectedWeapon(){
   var box=$("selectedWeaponBox");if(!box)return;
   var w=byName(D.weapons,S.weapon),empty=$("selectedWeaponEmpty"),details=$("selectedWeaponDetails");
   if(!w){empty.hidden=false;details.hidden=true;return}
   empty.hidden=true;details.hidden=false;
-  var selectedHeading=$("selectedWeaponName").parentNode;
-  var oldIcon=selectedHeading.querySelector(".selected-weapon-icon");if(oldIcon)oldIcon.remove();
-  var selectedIcon=makeWeaponStyleIcon(w.name,"selected-weapon-icon");if(selectedIcon)selectedHeading.insertBefore(selectedIcon,$("selectedWeaponName"));
   $("selectedWeaponName").textContent=w.name;
   $("selectedWeaponType").textContent=(w.type?w.type.charAt(0).toUpperCase()+w.type.slice(1):"Weapon")+(w.category?" · "+w.category:"")+(weaponIsHybrid(w)?" · Hybrid":"");
   var power=$("selectedWeaponPower");power.hidden=!w.powerReq;power.textContent=w.powerReq?"Power "+w.powerReq:"";
@@ -1327,9 +1310,7 @@ function renderWeaponPicker(){
     var b=document.createElement("button");b.type="button";b.className="weapon-card"+(S.weapon===w.name?" is-selected":"");
     b.setAttribute("role","option");b.setAttribute("aria-selected",S.weapon===w.name?"true":"false");b.setAttribute("aria-pressed",S.weapon===w.name?"true":"false");b.dataset.weaponName=w.name;
     var head=document.createElement("span");head.className="weapon-card-head";
-    var name=document.createElement("strong");name.className="weapon-card-name";name.textContent=w.name;
-    var styleIcon=makeWeaponStyleIcon(w.name,"weapon-style-icon");if(styleIcon)head.appendChild(styleIcon);
-    head.appendChild(name);
+    var name=document.createElement("strong");name.className="weapon-card-name";name.textContent=w.name;head.appendChild(name);
     if(w.powerReq){var power=document.createElement("span");power.className="weapon-power";power.textContent="Power "+w.powerReq;head.appendChild(power)}
     var meta=document.createElement("span");meta.className="weapon-card-meta";meta.textContent=(w.type?w.type.charAt(0).toUpperCase()+w.type.slice(1):"Weapon")+(w.category?" · "+w.category:"")+(weaponIsHybrid(w)?" · Hybrid stats":"");
     var req=document.createElement("span");req.className="weapon-card-req";req.textContent=Object.keys(w.req||{}).length?reqText(w.req):"No listed stat requirement";
