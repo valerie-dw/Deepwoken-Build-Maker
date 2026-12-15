@@ -1264,6 +1264,42 @@ function fillSelect(id,list,cur){
 }
 var weaponTypeFilter="all",weaponCategoryFilter="all";
 function weaponIsHybrid(w){var req=w.req||{};return ["HVY","MED","LHT"].filter(function(k){return Number(req[k])>0}).length>1}
+function weaponDamageScaling(w){
+  var raw=(w.stats||{}).scaling||"",map={LHT:"LHT",MED:"MED",HVY:"HVY",STR:"STR",AGI:"AGI",FTD:"FTD",INT:"INT",WLL:"WLL",CHA:"CHA",MND:"MIND",MIND:"MIND",FIR:"FLM",FLM:"FLM",ICE:"FRS",FRS:"FRS",LTN:"THD",THD:"THD",WND:"GLE",GLE:"GLE",SDW:"SHD",SHD:"SHD",MTL:"IRN",IRN:"IRN"};
+  var out=[],re=/([A-Z]{3,4})\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)/g,m;
+  while((m=re.exec(String(raw)))!==null){var key=map[m[1]];if(key&&key!=="BLD"&&out.every(function(x){return x.key!==key}))out.push({key:key,scale:Number(m[2])})}
+  return out;
+}
+function weaponDamageEstimate(w){
+  var stats=w.stats||{},baseMatch=String(stats.damage||"").match(/[0-9]+(?:\\.[0-9]+)?/),base=baseMatch?Number(baseMatch[0]):NaN;
+  var scaling=weaponDamageScaling(w),investment=0;
+  scaling.forEach(function(x){investment+=(Number(S.stats[x.key])||0)*x.scale});
+  if(!isFinite(base)||!scaling.length)return null;
+  var damage=base*(1+(0.75*investment/1000));
+  return {base:base,damage:damage,scaling:scaling,investment:investment};
+}
+function renderWeaponDamage(w){
+  var host=$("selectedWeaponDamage");if(!host)return;host.innerHTML="";
+  var result=weaponDamageEstimate(w);
+  var title=document.createElement("h4");title.className="selected-weapon-section-title";title.textContent="Damage Calculator";host.appendChild(title);
+  if(!result){var unavailable=document.createElement("p");unavailable.className="selected-weapon-damage-note";unavailable.textContent="Damage estimate unavailable: base damage or scaling data is not listed for this weapon.";host.appendChild(unavailable);return}
+  var summary=document.createElement("div");summary.className="weapon-damage-total";
+  var caption=document.createElement("span");caption.textContent="Estimated damage per hit";
+  var value=document.createElement("strong");value.textContent=result.damage.toFixed(2);
+  summary.appendChild(caption);summary.appendChild(value);host.appendChild(summary);
+  var grid=document.createElement("div");grid.className="weapon-damage-breakdown";
+  result.scaling.forEach(function(x){
+    var current=Number(S.stats[x.key])||0,perPoint=result.base*0.75*x.scale/1000;
+    var row=document.createElement("div");row.className="weapon-damage-stat";
+    var name=document.createElement("span");name.textContent=nm(x.key)+" ("+current+" invested)";
+    var gain=document.createElement("strong");gain.textContent="+"+perPoint.toFixed(3)+" / point";
+    var contribution=document.createElement("small");contribution.textContent="Adds "+(perPoint*current).toFixed(2)+" damage";
+    row.appendChild(name);row.appendChild(gain);row.appendChild(contribution);grid.appendChild(row);
+  });
+  host.appendChild(grid);
+  var note=document.createElement("p");note.className="selected-weapon-damage-note";note.textContent="Baseline estimate: includes listed weapon scaling and your current attributes. Excludes damage stars, proficiency, scaling rings, damage modifiers, target resistance, and separate bleed effects.";
+  host.appendChild(note);
+}
 function renderSelectedWeapon(){
   var box=$("selectedWeaponBox");if(!box)return;
   var w=byName(D.weapons,S.weapon),empty=$("selectedWeaponEmpty"),details=$("selectedWeaponDetails");
@@ -1282,7 +1318,7 @@ function renderSelectedWeapon(){
     var value=document.createElement("strong");value.textContent=field[1]||"Not listed";
     row.appendChild(label);row.appendChild(value);combat.appendChild(row);
   });
-  var reqHost=$("selectedWeaponRequirements");reqHost.innerHTML="";
+  renderWeaponDamage(w);\n  var reqHost=$("selectedWeaponRequirements");reqHost.innerHTML="";
   var req=w.req||{},keys=Object.keys(req);
   if(keys.length){keys.forEach(function(k){var row=document.createElement("div");row.className="selected-weapon-stat";var label=document.createElement("span");label.textContent=nm(k);var value=document.createElement("strong");value.textContent=String(req[k]);row.appendChild(label);row.appendChild(value);reqHost.appendChild(row)});}
   else{var none=document.createElement("span");none.className="selected-weapon-no-req";none.textContent="No listed stat requirements";reqHost.appendChild(none)}
