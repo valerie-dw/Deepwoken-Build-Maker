@@ -943,7 +943,7 @@ function validate(){
   var tt=0;STAT_INFO.forEach(function(x){if(x.g==="Trait")tt+=+S.stats[x.k]||0});if(tt>traitTotal())out.push("Traits total "+tt+", over the limit of "+traitTotal()+".");
   function check(label,r,st){st=st||preStats();Object.keys(r||{}).forEach(function(s){
     if(have(st,s)<r[s])out.push(label+" needs "+nm(s)+" "+r[s]+(SH.on?(st===SH.pre?" before the shrine":" after the shrine"):"")+" (you have "+have(st,s)+").")})}
-  var w=byName(D.weapons,S.weapon);if(w)check(w.name,w.req,finalStats());
+  var w=byName(D.weapons,S.weapon);if(w){check(w.name,w.req,finalStats());if(w.powerReq&&lvlOf(total())<w.powerReq)out.push(w.name+" requires Power "+w.powerReq+" (you are Power "+lvlOf(total())+").");}
   var o=byName(D.oaths,S.oath);
   if(o){
     /* On a Shrine route, the selected Oath must be obtained after Shrine of
@@ -1259,7 +1259,7 @@ function generate(text,ai){
 function fillSelect(id,list,cur){
   var sel=$(id);sel.innerHTML="";
   var none=document.createElement("option");none.value="";none.textContent="None";sel.appendChild(none);
-  list.forEach(function(x){var op=document.createElement("option");op.value=x.name;var detail=x.category?(x.type.charAt(0).toUpperCase()+x.type.slice(1)+" · "+x.category+(Object.keys(x.req||{}).length?" · "+reqText(x.req):"")):(x.note||reqText(x.req||x.bonus));op.textContent=x.name+(detail?" ("+detail+")":"");sel.appendChild(op)});
+  list.forEach(function(x){var op=document.createElement("option");op.value=x.name;var detail=x.category?(x.type.charAt(0).toUpperCase()+x.type.slice(1)+" · "+x.category+(Object.keys(x.req||{}).length?" · "+reqText(x.req):"")+(x.powerReq?" · Power "+x.powerReq:"")):(x.note||reqText(x.req||x.bonus));op.textContent=x.name+(detail?" ("+detail+")":"");sel.appendChild(op)});
   sel.value=cur||"";
 }
 function render(){
