@@ -1263,7 +1263,7 @@ function fillSelect(id,list,cur){
   sel.value=cur||"";
 }
 var weaponTypeFilter="all",weaponCategoryFilter="all",weaponHybridFilter=false;
-function weaponIsHybrid(w){return Object.keys(w.req||{}).length>1}
+function weaponIsHybrid(w){var req=w.req||{};return ["HVY","MED","LHT"].filter(function(k){return Number(req[k])>0}).length>1}
 function renderWeaponPicker(){
   var q=String(($("weaponSearch")&&$("weaponSearch").value)||"").trim().toLowerCase();
   var all=D.weapons||[];
