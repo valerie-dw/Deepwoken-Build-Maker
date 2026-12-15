@@ -1299,7 +1299,7 @@ function render(){
     });
     d.appendChild(l);if(groupOf(s)!=="Trait"){var pr=document.createElement("span");pr.className="pre";pr.id="pre-"+s;pr.title="Before the shrine";d.appendChild(pr)}d.appendChild(i);boxes[areaOf(s)].appendChild(d);
   });
-  fillSelect("weapon",D.weapons,S.weapon);
+  var weaponQuery=String(($("weaponSearch")&&$("weaponSearch").value)||"").trim().toLowerCase();\n  var visibleWeapons=(D.weapons||[]).filter(function(w){return !weaponQuery||[w.name,w.type,w.category].join(" ").toLowerCase().indexOf(weaponQuery)>=0});\n  if(S.weapon&&!visibleWeapons.some(function(w){return w.name===S.weapon})){var selectedWeapon=byName(D.weapons,S.weapon);if(selectedWeapon)visibleWeapons.unshift(selectedWeapon)}\n  fillSelect("weapon",visibleWeapons,S.weapon);
   fillSelect("oath",D.oaths,S.oath);fillSelect("origin",D.origins||[],S.origin);fillSelect("race",D.races||[],S.race);fillSelect("murmur",D.murmurs||[],S.murmur);fillSelect("resonance",["Blood Scourge","Chorus Divide","Crazy Slots","Dimensional Travel","Gravity Field","Jar of Souls","Paralytic Dust","Payback","Portals","Preservation","Resurrection","Run It Back","Sacred Field","Shard Bow","Skeleton Key","Smite","Smokescreen","Teleportation","Wind-Up"].map(function(name){return {name:name}}),S.resonance);
   
   
@@ -1364,7 +1364,7 @@ function update(){
   fixUI();
 }
 
-$("weapon").addEventListener("change",function(e){S.weapon=e.target.value;update()});
+$("weapon").addEventListener("change",function(e){S.weapon=e.target.value;update()});\nif($("weaponSearch"))$("weaponSearch").addEventListener("input",function(){var q=this.value.trim().toLowerCase();var list=(D.weapons||[]).filter(function(w){return !q||[w.name,w.type,w.category].join(" ").toLowerCase().indexOf(q)>=0});if(S.weapon&&!list.some(function(w){return w.name===S.weapon})){var selected=byName(D.weapons,S.weapon);if(selected)list.unshift(selected)}fillSelect("weapon",list,S.weapon)});
 $("oath").addEventListener("change",function(e){S.oath=e.target.value;renderTalents();update()});
 $("blasOn").addEventListener("change",function(e){if(e.target.checked&&!BL.on)BL.startTotal=total();BL.on=e.target.checked;update()});
 $("egoPendingHand").addEventListener("change",function(e){EGO.pendingHand=e.target.checked;renderEgo()});
