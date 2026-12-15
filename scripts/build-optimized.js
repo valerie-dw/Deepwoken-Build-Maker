@@ -21,11 +21,13 @@ function write(rel, content) {
 
 (async () => {
   const backupRoot = "source-backup";
-  for (const [source] of files) {
-    write(path.join(backupRoot, source), read(source));
+  function backup(rel) {
+    const target = path.join(root, backupRoot, rel);
+    if (!fs.existsSync(target)) write(path.join(backupRoot, rel), read(rel));
   }
-  write(path.join(backupRoot, "css/style.css"), read("css/style.css"));
-  write(path.join(backupRoot, "index.html"), read("index.html"));
+  for (const [source] of files) backup(source);
+  backup("css/style.css");
+  backup("index.html");
 
   for (const [source, target] of files) {
     const result = await minify(read(source), {
