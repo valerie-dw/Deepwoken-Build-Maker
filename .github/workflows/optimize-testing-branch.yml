@@ -22,6 +22,21 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run build:optimized
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/ui_helpers.min.js
+          node --check js/talents.min.js
+          node --check js/app.min.js
+      - name: Verify optimized files and HTML references
+        run: |
+          test -s css/style.min.css
+          test -s js/ui_helpers.min.js
+          test -s js/talents.min.js
+          test -s js/app.min.js
+          grep -q 'css/style.min.css' index.html
+          grep -q 'js/ui_helpers.min.js' index.html
+          grep -q 'js/talents.min.js' index.html
+          grep -q 'js/app.min.js' index.html
       - name: Commit optimized assets and original backups
         run: |
           git config user.name "github-actions[bot]"
