@@ -611,3 +611,13 @@ body[data-width="fit"] main{width:100%;max-width:none}
 .weapon-pve-fact span{font-size:.67rem;color:var(--mute)}
 .weapon-pve-fact strong{font-size:.82rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-width:520px){.weapon-pve-controls{grid-template-columns:1fr 1fr}.weapon-pve-field:last-child{grid-column:1/-1}}
+
+
+/* Collapsible selected-weapon panel */
+.selected-weapon-collapse{margin:0 0 12px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--accent) 3%,var(--panel));overflow:hidden;min-width:0}
+.selected-weapon-collapse>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;color:var(--ink);font-weight:750;cursor:pointer;list-style:none;user-select:none}
+.selected-weapon-collapse>summary::-webkit-details-marker{display:none}
+.selected-weapon-collapse>summary::after{content:"＋";color:var(--accent);font-size:1rem;line-height:1}
+.selected-weapon-collapse[open]>summary::after{content:"−"}
+.selected-weapon-collapse>summary:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.selected-weapon-collapse .selected-weapon-box{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
