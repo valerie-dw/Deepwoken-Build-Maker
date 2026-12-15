@@ -1528,6 +1528,21 @@ if($("weaponSearch"))$("weaponSearch").addEventListener("input",renderWeaponPick
 if($("weaponList"))$("weaponList").addEventListener("click",function(e){var b=e.target.closest("[data-weapon-name]");if(!b)return;S.weapon=b.dataset.weaponName;$("weapon").value=S.weapon;renderWeaponPicker();update()});
 if($("weaponFilters"))$("weaponFilters").addEventListener("click",function(e){var b=e.target.closest("[data-weapon-filter]");if(!b)return;weaponTypeFilter=b.dataset.weaponFilter;weaponCategoryFilter="all";renderWeaponPicker()});
  if($("weaponSubcategories"))$("weaponSubcategories").addEventListener("click",function(e){var c=e.target.closest("[data-weapon-category]");if(c){weaponCategoryFilter=c.dataset.weaponCategory;renderWeaponPicker()}});
+if($("selectedWeaponDamage")){
+  $("selectedWeaponDamage").addEventListener("click",function(e){
+    var b=e.target.closest("[data-damage-mode]");if(!b)return;
+    weaponDamageMode=b.dataset.damageMode==="pve"?"pve":"pvp";renderSelectedWeapon();
+  });
+  $("selectedWeaponDamage").addEventListener("change",function(e){
+    var input=e.target.closest("[data-pve-setting]");if(!input)return;
+    var key=input.dataset.pveSetting,value=Number(input.value);
+    if(!isFinite(value))value=key==="enemyHealth"?1000:0;
+    if(key==="dvm")weaponPveSettings.dvm=Math.max(-100,Math.min(1000,value));
+    if(key==="resistance")weaponPveSettings.resistance=Math.max(0,Math.min(100,value));
+    if(key==="enemyHealth")weaponPveSettings.enemyHealth=Math.max(1,Math.min(10000000,value));
+    renderSelectedWeapon();
+  });
+}
 $("oath").addEventListener("change",function(e){S.oath=e.target.value;renderTalents();update()});
 $("blasOn").addEventListener("change",function(e){if(e.target.checked&&!BL.on)BL.startTotal=total();BL.on=e.target.checked;update()});
 $("egoPendingHand").addEventListener("change",function(e){EGO.pendingHand=e.target.checked;renderEgo()});
