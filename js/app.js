@@ -1262,29 +1262,44 @@ function fillSelect(id,list,cur){
   list.forEach(function(x){var op=document.createElement("option");op.value=x.name;var detail=x.category?(x.type.charAt(0).toUpperCase()+x.type.slice(1)+" · "+x.category+(Object.keys(x.req||{}).length?" · "+reqText(x.req):"")+(x.powerReq?" · Power "+x.powerReq:"")):(x.note||reqText(x.req||x.bonus));op.textContent=x.name+(detail?" ("+detail+")":"");sel.appendChild(op)});
   sel.value=cur||"";
 }
-var weaponTypeFilter="all";
+var weaponTypeFilter="all",weaponCategoryFilter="all",weaponHybridFilter=false;
+function weaponIsHybrid(w){return Object.keys(w.req||{}).length>1}
 function renderWeaponPicker(){
   var q=String(($("weaponSearch")&&$("weaponSearch").value)||"").trim().toLowerCase();
-  var list=(D.weapons||[]).filter(function(w){
-    var matchesType=weaponTypeFilter==="all"||w.type===weaponTypeFilter;
-    var matchesQuery=!q||[w.name,w.type,w.category].join(" ").toLowerCase().indexOf(q)>=0;
-    return matchesType&&matchesQuery;
-  });
+  var all=D.weapons||[];
+  var typed=all.filter(function(w){return weaponTypeFilter==="all"||w.type===weaponTypeFilter});
+  var cats=Array.from(new Set(typed.map(function(w){return w.category||"Other"}))).sort(function(a,b){return a.localeCompare(b)});
+  if(weaponCategoryFilter!=="all"&&cats.indexOf(weaponCategoryFilter)<0)weaponCategoryFilter="all";
+  var list=typed.filter(function(w){
+    var matchesCategory=weaponCategoryFilter==="all"||(w.category||"Other")===weaponCategoryFilter;
+    var matchesHybrid=!weaponHybridFilter||weaponIsHybrid(w);
+    var matchesQuery=!q||[w.name,w.type,w.category,Object.keys(w.req||{}).join(" ")].join(" ").toLowerCase().indexOf(q)>=0;
+    return matchesCategory&&matchesHybrid&&matchesQuery;
+  }).sort(function(a,b){return (a.category||"Other").localeCompare(b.category||"Other")||a.name.localeCompare(b.name)});
   var host=$("weaponList");if(!host)return;
   host.innerHTML="";
-  var count=$("weaponCount");if(count)count.textContent=list.length+" / "+(D.weapons||[]).length+" weapons";
+  var count=$("weaponCount");if(count)count.textContent=list.length+" / "+all.length+" weapons";
   list.forEach(function(w){
     var b=document.createElement("button");b.type="button";b.className="weapon-card"+(S.weapon===w.name?" is-selected":"");
     b.setAttribute("role","option");b.setAttribute("aria-selected",S.weapon===w.name?"true":"false");b.setAttribute("aria-pressed",S.weapon===w.name?"true":"false");b.dataset.weaponName=w.name;
     var head=document.createElement("span");head.className="weapon-card-head";
     var name=document.createElement("strong");name.className="weapon-card-name";name.textContent=w.name;head.appendChild(name);
     if(w.powerReq){var power=document.createElement("span");power.className="weapon-power";power.textContent="Power "+w.powerReq;head.appendChild(power)}
-    var meta=document.createElement("span");meta.className="weapon-card-meta";meta.textContent=(w.type? w.type.charAt(0).toUpperCase()+w.type.slice(1):"Weapon")+(w.category?" · "+w.category:"");
+    var meta=document.createElement("span");meta.className="weapon-card-meta";meta.textContent=(w.type?w.type.charAt(0).toUpperCase()+w.type.slice(1):"Weapon")+(w.category?" · "+w.category:"")+(weaponIsHybrid(w)?" · Hybrid stats":"");
     var req=document.createElement("span");req.className="weapon-card-req";req.textContent=Object.keys(w.req||{}).length?reqText(w.req):"No listed stat requirement";
     b.appendChild(head);b.appendChild(meta);b.appendChild(req);host.appendChild(b);
   });
-  if(!list.length){var empty=document.createElement("p");empty.className="weapon-empty";empty.textContent="No weapons match your search.";host.appendChild(empty)}
+  if(!list.length){var empty=document.createElement("p");empty.className="weapon-empty";empty.textContent="No weapons match these filters.";host.appendChild(empty)}
   var filters=$("weaponFilters");if(filters)Array.prototype.forEach.call(filters.querySelectorAll("[data-weapon-filter]"),function(b){var active=b.dataset.weaponFilter===weaponTypeFilter;b.classList.toggle("is-active",active);b.setAttribute("aria-pressed",active?"true":"false")});
+  var sub=$("weaponSubcategories");if(sub){
+    sub.innerHTML="";
+    if(weaponTypeFilter!=="all"){
+      var label=document.createElement("span");label.className="weapon-subcategory-label";label.textContent=" "+weaponTypeFilter.charAt(0).toUpperCase()+weaponTypeFilter.slice(1)+" subcategories";sub.appendChild(label);
+      var allBtn=document.createElement("button");allBtn.type="button";allBtn.className="weapon-filter"+(weaponCategoryFilter==="all"?" is-active":"");allBtn.dataset.weapon-category="all";allBtn.textContent="All";sub.appendChild(allBtn);
+      cats.forEach(function(cat){var b=document.createElement("button");b.type="button";b.className="weapon-filter"+(weaponCategoryFilter===cat?" is-active":"");b.dataset.weaponCategory=cat;b.textContent=cat;sub.appendChild(b)});
+    }
+    var hybrid=document.createElement("button");hybrid.type="button";hybrid.className="weapon-filter weapon-hybrid-filter"+(weaponHybridFilter?" is-active":"");hybrid.dataset.weaponHybrid=weaponHybridFilter?"off":"on";hybrid.textContent=weaponHybridFilter?"Hybrid stats: On":"Hybrid stats";sub.appendChild(hybrid);
+  }
 }
 function render(){
   ensureAspect();
@@ -1396,7 +1411,8 @@ function update(){
 $("weapon").addEventListener("change",function(e){S.weapon=e.target.value;update()});
 if($("weaponSearch"))$("weaponSearch").addEventListener("input",renderWeaponPicker);
 if($("weaponList"))$("weaponList").addEventListener("click",function(e){var b=e.target.closest("[data-weapon-name]");if(!b)return;S.weapon=b.dataset.weaponName;$("weapon").value=S.weapon;renderWeaponPicker();update()});
-if($("weaponFilters"))$("weaponFilters").addEventListener("click",function(e){var b=e.target.closest("[data-weapon-filter]");if(!b)return;weaponTypeFilter=b.dataset.weaponFilter;renderWeaponPicker()});
+if($("weaponFilters"))$("weaponFilters").addEventListener("click",function(e){var b=e.target.closest("[data-weapon-filter]");if(!b)return;weaponTypeFilter=b.dataset.weaponFilter;weaponCategoryFilter="all";renderWeaponPicker()});
+ if($("weaponSubcategories"))$("weaponSubcategories").addEventListener("click",function(e){var c=e.target.closest("[data-weapon-category]");if(c){weaponCategoryFilter=c.dataset.weaponCategory;renderWeaponPicker();return}var h=e.target.closest("[data-weapon-hybrid]");if(h){weaponHybridFilter=h.dataset.weaponHybrid==="on";renderWeaponPicker()}});
 $("oath").addEventListener("change",function(e){S.oath=e.target.value;renderTalents();update()});
 $("blasOn").addEventListener("change",function(e){if(e.target.checked&&!BL.on)BL.startTotal=total();BL.on=e.target.checked;update()});
 $("egoPendingHand").addEventListener("change",function(e){EGO.pendingHand=e.target.checked;renderEgo()});
