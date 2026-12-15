@@ -1290,14 +1290,18 @@ function renderSelectedWeapon(){
   if(w.oathAlt){var alt=document.createElement("div");alt.className="selected-weapon-note";alt.textContent="Requirement waived with "+w.oathAlt+" Oath";reqHost.appendChild(alt)}
   var source=$("selectedWeaponSource");source.hidden=!w.source;source.textContent=w.source||"";
 }
+function weaponIsHybrid(w){var req=w.req||{};return ["HVY","MED","LHT"].filter(function(k){return Number(req[k])>0}).length>1}
+function weaponHasAttunement(w){var req=w.req||{};return ["FLM","FRS","THD","GLE","SHD","IRN","BLD"].some(function(k){return Number(req[k])>0})}
 function renderWeaponPicker(){
   var q=String(($("weaponSearch")&&$("weaponSearch").value)||"").trim().toLowerCase();
   var all=D.weapons||[];
   var typed=all.filter(function(w){return weaponTypeFilter==="all"||w.type===weaponTypeFilter});
   var cats=Array.from(new Set(typed.map(function(w){return w.category||"Other"}))).sort(function(a,b){return a.localeCompare(b)});
+  var hasElemental=typed.some(weaponHasAttunement);
+  if(hasElemental)cats.unshift("Elemental");
   if(weaponCategoryFilter!=="all"&&cats.indexOf(weaponCategoryFilter)<0)weaponCategoryFilter="all";
   var list=typed.filter(function(w){
-    var matchesCategory=weaponCategoryFilter==="all"||(w.category||"Other")===weaponCategoryFilter;
+    var matchesCategory=weaponCategoryFilter==="all"||(weaponCategoryFilter==="Elemental"?weaponHasAttunement(w):(w.category||"Other")===weaponCategoryFilter);
     var matchesHybrid=!weaponHybridFilter||weaponIsHybrid(w);
     var matchesQuery=!q||[w.name,w.type,w.category,Object.keys(w.req||{}).join(" ")].join(" ").toLowerCase().indexOf(q)>=0;
     return matchesCategory&&matchesHybrid&&matchesQuery;
@@ -1312,7 +1316,7 @@ function renderWeaponPicker(){
     var head=document.createElement("span");head.className="weapon-card-head";
     var name=document.createElement("strong");name.className="weapon-card-name";name.textContent=w.name;head.appendChild(name);
     if(w.powerReq){var power=document.createElement("span");power.className="weapon-power";power.textContent="Power "+w.powerReq;head.appendChild(power)}
-    var meta=document.createElement("span");meta.className="weapon-card-meta";meta.textContent=(w.type?w.type.charAt(0).toUpperCase()+w.type.slice(1):"Weapon")+(w.category?" · "+w.category:"")+(weaponIsHybrid(w)?" · Hybrid stats":"");
+    var meta=document.createElement("span");meta.className="weapon-card-meta";meta.textContent=(w.type?w.type.charAt(0).toUpperCase()+w.type.slice(1):"Weapon")+(w.category?" · "+w.category:"")+(weaponHasAttunement(w)?" · Elemental":"")+(weaponIsHybrid(w)?" · Hybrid stats":"");
     var req=document.createElement("span");req.className="weapon-card-req";req.textContent=Object.keys(w.req||{}).length?reqText(w.req):"No listed stat requirement";
     b.appendChild(head);b.appendChild(meta);b.appendChild(req);if(w.source){var src=document.createElement("span");src.className="weapon-card-source";src.textContent=w.source;b.appendChild(src)}host.appendChild(b);
   });
@@ -1324,6 +1328,9 @@ function renderWeaponPicker(){
       var label=document.createElement("span");label.className="weapon-subcategory-label";label.textContent=" "+weaponTypeFilter.charAt(0).toUpperCase()+weaponTypeFilter.slice(1)+" subcategories";sub.appendChild(label);
       var allBtn=document.createElement("button");allBtn.type="button";allBtn.className="weapon-filter"+(weaponCategoryFilter==="all"?" is-active":"");allBtn.setAttribute("data-weapon-category","all");allBtn.textContent="All";sub.appendChild(allBtn);
       cats.forEach(function(cat){var b=document.createElement("button");b.type="button";b.className="weapon-filter"+(weaponCategoryFilter===cat?" is-active":"");b.dataset.weaponCategory=cat;b.textContent=cat;sub.appendChild(b)});
+    }else if(hasElemental){
+      var globalLabel=document.createElement("span");globalLabel.className="weapon-subcategory-label";globalLabel.textContent=" Filter by";sub.appendChild(globalLabel);
+      var elementalBtn=document.createElement("button");elementalBtn.type="button";elementalBtn.className="weapon-filter"+(weaponCategoryFilter==="Elemental"?" is-active":"");elementalBtn.dataset.weaponCategory=weaponCategoryFilter==="Elemental"?"all":"Elemental";elementalBtn.textContent="Elemental";sub.appendChild(elementalBtn);
     }
     var hybrid=document.createElement("button");hybrid.type="button";hybrid.className="weapon-filter weapon-hybrid-filter"+(weaponHybridFilter?" is-active":"");hybrid.dataset.weaponHybrid=weaponHybridFilter?"off":"on";hybrid.textContent=weaponHybridFilter?"Hybrid stats: On":"Hybrid stats";sub.appendChild(hybrid);
   }
