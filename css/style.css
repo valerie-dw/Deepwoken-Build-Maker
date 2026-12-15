@@ -598,3 +598,16 @@ body[data-width="fit"] main{width:100%;max-width:none}
 .selected-weapon-top .weapon-damage-breakdown{grid-template-columns:minmax(0,1fr);max-height:210px;overflow:auto;padding-right:3px}
 .selected-weapon-top .selected-weapon-damage-note{font-size:.64rem}
 @media(max-width:520px){.selected-weapon-top{grid-template-columns:minmax(0,1fr)}.selected-weapon-top .weapon-damage-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}}
+
+/* PvP / PvE damage calculator controls and results */
+.weapon-damage-modes{display:flex;gap:6px;margin:0 0 8px}
+.weapon-damage-mode{flex:1;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:.72rem;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.weapon-damage-mode.is-active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent)}
+.weapon-pve-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.weapon-pve-field{display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--mute);font-size:.68rem;font-weight:650}
+.weapon-pve-field input{width:100%;min-width:0;min-height:32px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:.78rem;font-variant-numeric:tabular-nums}
+.weapon-pve-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:7px}
+.weapon-pve-fact{display:flex;flex-direction:column;gap:3px;padding:7px 8px;border-radius:7px;background:var(--panel2,rgba(128,128,128,.05));min-width:0}
+.weapon-pve-fact span{font-size:.67rem;color:var(--mute)}
+.weapon-pve-fact strong{font-size:.82rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:520px){.weapon-pve-controls{grid-template-columns:1fr 1fr}.weapon-pve-field:last-child{grid-column:1/-1}}
