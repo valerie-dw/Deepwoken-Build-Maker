@@ -943,7 +943,7 @@ function validate(){
   var tt=0;STAT_INFO.forEach(function(x){if(x.g==="Trait")tt+=+S.stats[x.k]||0});if(tt>traitTotal())out.push("Traits total "+tt+", over the limit of "+traitTotal()+".");
   function check(label,r,st){st=st||preStats();Object.keys(r||{}).forEach(function(s){
     if(have(st,s)<r[s])out.push(label+" needs "+nm(s)+" "+r[s]+(SH.on?(st===SH.pre?" before the shrine":" after the shrine"):"")+" (you have "+have(st,s)+").")})}
-  var w=byName(D.weapons,S.weapon);if(w){check(w.name,w.req,finalStats());if(w.powerReq&&lvlOf(total())<w.powerReq)out.push(w.name+" requires Power "+w.powerReq+" (you are Power "+lvlOf(total())+").");}
+  var w=byName(D.weapons,S.weapon);if(w){var selectedOath=byName(D.oaths,S.oath);var weaponReq=(w.oathAlt&&selectedOath&&selectedOath.name===w.oathAlt)?{}:(w.req||{});check(w.name,weaponReq,finalStats());if(w.oathReq&&(!selectedOath||selectedOath.name!==w.oathReq))out.push(w.name+" requires the "+w.oathReq+" Oath.");if(w.powerReq&&lvlOf(total())<w.powerReq)out.push(w.name+" requires Power "+w.powerReq+" (you are Power "+lvlOf(total())+").");}
   var o=byName(D.oaths,S.oath);
   if(o){
     /* On a Shrine route, the selected Oath must be obtained after Shrine of
