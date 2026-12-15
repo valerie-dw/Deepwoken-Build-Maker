@@ -1287,7 +1287,7 @@ function renderWeaponPicker(){
     if(w.powerReq){var power=document.createElement("span");power.className="weapon-power";power.textContent="Power "+w.powerReq;head.appendChild(power)}
     var meta=document.createElement("span");meta.className="weapon-card-meta";meta.textContent=(w.type?w.type.charAt(0).toUpperCase()+w.type.slice(1):"Weapon")+(w.category?" · "+w.category:"")+(weaponIsHybrid(w)?" · Hybrid stats":"");
     var req=document.createElement("span");req.className="weapon-card-req";req.textContent=Object.keys(w.req||{}).length?reqText(w.req):"No listed stat requirement";
-    b.appendChild(head);b.appendChild(meta);b.appendChild(req);host.appendChild(b);
+    b.appendChild(head);b.appendChild(meta);b.appendChild(req);if(w.source){var src=document.createElement("span");src.className="weapon-card-source";src.textContent=w.source;b.appendChild(src)}host.appendChild(b);
   });
   if(!list.length){var empty=document.createElement("p");empty.className="weapon-empty";empty.textContent="No weapons match these filters.";host.appendChild(empty)}
   var filters=$("weaponFilters");if(filters)Array.prototype.forEach.call(filters.querySelectorAll("[data-weapon-filter]"),function(b){var active=b.dataset.weaponFilter===weaponTypeFilter;b.classList.toggle("is-active",active);b.setAttribute("aria-pressed",active?"true":"false")});
