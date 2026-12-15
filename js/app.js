@@ -1049,7 +1049,7 @@ function parsePrompt(text){
   al["mind"]=["INT","WLL","CHA"];al["weapon"]="W";al["wep"]="W";
   ["attunement","attunements","element","elements"].forEach(function(a){al[a]="A"});
   var names=Object.keys(al).sort(function(a,b){return b.length-a.length});
-  var re=new RegExp("\\b(high|highest|low|lowest)\\s+("+names.join("|")+")\\b","g"),m;
+  var re=new RegExp("\\b(high|highest|low|lowest)\s+("+names.join("|")+")\\b","g"),m;
   while((m=re.exec(p))){
     var hi=m[1].indexOf("high")===0,t=al[m[2]];
     if(t==="W")lv[hi?"hiW":"loW"]=true;
@@ -1266,12 +1266,12 @@ var weaponTypeFilter="all",weaponCategoryFilter="all";
 function weaponIsHybrid(w){var req=w.req||{};return ["HVY","MED","LHT"].filter(function(k){return Number(req[k])>0}).length>1}
 function weaponDamageScaling(w){
   var raw=(w.stats||{}).scaling||"",map={LHT:"LHT",MED:"MED",HVY:"HVY",STR:"STR",AGI:"AGI",FTD:"FTD",INT:"INT",WLL:"WLL",CHA:"CHA",MND:"MIND",MIND:"MIND",FIR:"FLM",FLM:"FLM",ICE:"FRS",FRS:"FRS",LTN:"THD",THD:"THD",WND:"GLE",GLE:"GLE",SDW:"SHD",SHD:"SHD",MTL:"IRN",IRN:"IRN"};
-  var out=[],re=/([A-Z]{3,4})\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)/g,m;
+  var out=[],re=/([A-Z]{3,4})\s*:\s*([0-9]+(?:\.[0-9]+)?)/g,m;
   while((m=re.exec(String(raw)))!==null){var key=map[m[1]];if(key&&key!=="BLD"&&out.every(function(x){return x.key!==key}))out.push({key:key,scale:Number(m[2])})}
   return out;
 }
 function weaponDamageEstimate(w){
-  var stats=w.stats||{},baseMatch=String(stats.damage||"").match(/[0-9]+(?:\\.[0-9]+)?/),base=baseMatch?Number(baseMatch[0]):NaN;
+  var stats=w.stats||{},baseMatch=String(stats.damage||"").match(/[0-9]+(?:\.[0-9]+)?/),base=baseMatch?Number(baseMatch[0]):NaN;
   var scaling=weaponDamageScaling(w),investment=0;
   scaling.forEach(function(x){investment+=(Number(S.stats[x.key])||0)*x.scale});
   if(!isFinite(base)||!scaling.length)return null;
