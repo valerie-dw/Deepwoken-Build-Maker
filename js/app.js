@@ -1262,6 +1262,30 @@ function fillSelect(id,list,cur){
   list.forEach(function(x){var op=document.createElement("option");op.value=x.name;var detail=x.category?(x.type.charAt(0).toUpperCase()+x.type.slice(1)+" · "+x.category+(Object.keys(x.req||{}).length?" · "+reqText(x.req):"")+(x.powerReq?" · Power "+x.powerReq:"")):(x.note||reqText(x.req||x.bonus));op.textContent=x.name+(detail?" ("+detail+")":"");sel.appendChild(op)});
   sel.value=cur||"";
 }
+var weaponTypeFilter="all";
+function renderWeaponPicker(){
+  var q=String(($("weaponSearch")&&$("weaponSearch").value)||"").trim().toLowerCase();
+  var list=(D.weapons||[]).filter(function(w){
+    var matchesType=weaponTypeFilter==="all"||w.type===weaponTypeFilter;
+    var matchesQuery=!q||[w.name,w.type,w.category].join(" ").toLowerCase().indexOf(q)>=0;
+    return matchesType&&matchesQuery;
+  });
+  var host=$("weaponList");if(!host)return;
+  host.innerHTML="";
+  var count=$("weaponCount");if(count)count.textContent=list.length+" / "+(D.weapons||[]).length+" weapons";
+  list.forEach(function(w){
+    var b=document.createElement("button");b.type="button";b.className="weapon-card"+(S.weapon===w.name?" is-selected":"");
+    b.setAttribute("role","option");b.setAttribute("aria-selected",S.weapon===w.name?"true":"false");b.setAttribute("aria-pressed",S.weapon===w.name?"true":"false");b.dataset.weaponName=w.name;
+    var head=document.createElement("span");head.className="weapon-card-head";
+    var name=document.createElement("strong");name.className="weapon-card-name";name.textContent=w.name;head.appendChild(name);
+    if(w.powerReq){var power=document.createElement("span");power.className="weapon-power";power.textContent="Power "+w.powerReq;head.appendChild(power)}
+    var meta=document.createElement("span");meta.className="weapon-card-meta";meta.textContent=(w.type? w.type.charAt(0).toUpperCase()+w.type.slice(1):"Weapon")+(w.category?" · "+w.category:"");
+    var req=document.createElement("span");req.className="weapon-card-req";req.textContent=Object.keys(w.req||{}).length?reqText(w.req):"No listed stat requirement";
+    b.appendChild(head);b.appendChild(meta);b.appendChild(req);host.appendChild(b);
+  });
+  if(!list.length){var empty=document.createElement("p");empty.className="weapon-empty";empty.textContent="No weapons match your search.";host.appendChild(empty)}
+  var filters=$("weaponFilters");if(filters)Array.prototype.forEach.call(filters.querySelectorAll("[data-weapon-filter]"),function(b){var active=b.dataset.weaponFilter===weaponTypeFilter;b.classList.toggle("is-active",active);b.setAttribute("aria-pressed",active?"true":"false")});
+}
 function render(){
   ensureAspect();
   var root=$("stats");root.parentNode.insertBefore($("idbox"),root);root.innerHTML="";var boxes={};
@@ -1304,6 +1328,7 @@ function render(){
   var visibleWeapons=(D.weapons||[]).filter(function(w){return !weaponQuery||[w.name,w.type,w.category].join(" ").toLowerCase().indexOf(weaponQuery)>=0});
   if(S.weapon&&!visibleWeapons.some(function(w){return w.name===S.weapon})){var selectedWeapon=byName(D.weapons,S.weapon);if(selectedWeapon)visibleWeapons.unshift(selectedWeapon)}
   fillSelect("weapon",visibleWeapons,S.weapon);
+  renderWeaponPicker();
   fillSelect("oath",D.oaths,S.oath);fillSelect("origin",D.origins||[],S.origin);fillSelect("race",D.races||[],S.race);fillSelect("murmur",D.murmurs||[],S.murmur);fillSelect("resonance",["Blood Scourge","Chorus Divide","Crazy Slots","Dimensional Travel","Gravity Field","Jar of Souls","Paralytic Dust","Payback","Portals","Preservation","Resurrection","Run It Back","Sacred Field","Shard Bow","Skeleton Key","Smite","Smokescreen","Teleportation","Wind-Up"].map(function(name){return {name:name}}),S.resonance);
   
   
@@ -1369,7 +1394,9 @@ function update(){
 }
 
 $("weapon").addEventListener("change",function(e){S.weapon=e.target.value;update()});
-if($("weaponSearch"))$("weaponSearch").addEventListener("input",function(){var q=this.value.trim().toLowerCase();var list=(D.weapons||[]).filter(function(w){return !q||[w.name,w.type,w.category].join(" ").toLowerCase().indexOf(q)>=0});if(S.weapon&&!list.some(function(w){return w.name===S.weapon})){var selected=byName(D.weapons,S.weapon);if(selected)list.unshift(selected)}fillSelect("weapon",list,S.weapon)});
+if($("weaponSearch"))$("weaponSearch").addEventListener("input",renderWeaponPicker);
+if($("weaponList"))$("weaponList").addEventListener("click",function(e){var b=e.target.closest("[data-weapon-name]");if(!b)return;S.weapon=b.dataset.weaponName;$("weapon").value=S.weapon;update()});
+if($("weaponFilters"))$("weaponFilters").addEventListener("click",function(e){var b=e.target.closest("[data-weapon-filter]");if(!b)return;weaponTypeFilter=b.dataset.weaponFilter;renderWeaponPicker()});
 $("oath").addEventListener("change",function(e){S.oath=e.target.value;renderTalents();update()});
 $("blasOn").addEventListener("change",function(e){if(e.target.checked&&!BL.on)BL.startTotal=total();BL.on=e.target.checked;update()});
 $("egoPendingHand").addEventListener("change",function(e){EGO.pendingHand=e.target.checked;renderEgo()});
