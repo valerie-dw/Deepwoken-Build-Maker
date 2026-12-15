@@ -567,3 +567,11 @@ body[data-width="fit"] main{width:100%;max-width:none}
 .selected-weapon-no-req,.selected-weapon-note{grid-column:1/-1;color:var(--mute);font-size:.76rem;padding:3px 1px}
 .selected-weapon-note{color:var(--accent)}
 .selected-weapon-source{margin:8px 0 0;color:var(--mute);font-size:.72rem;line-height:1.35}
+
+/* Selected weapon combat values and separate build requirements */
+.selected-weapon-section-title{margin:10px 0 6px;color:var(--mute);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.selected-weapon-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.selected-weapon-stat{min-height:38px;align-items:flex-start;flex-direction:column;justify-content:center;gap:3px}
+.selected-weapon-stat span{font-size:.7rem}
+.selected-weapon-stat strong{font-size:.84rem;overflow-wrap:anywhere}
+.selected-weapon-requirements .selected-weapon-stat{min-height:32px;flex-direction:row;align-items:center;justify-content:space-between}
