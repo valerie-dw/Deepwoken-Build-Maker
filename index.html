@@ -58,9 +58,20 @@
   </div>
   <div id="stats"></div>
     <div class="budget" id="budget"></div>
-    <div class="row">
-      <label>Search weapons<input id="weaponSearch" type="search" placeholder="Search name or category..." autocomplete="off"></label>\n      <label>Weapon<select id="weapon"></select></label>
-      
+    <div class="weapon-picker" id="weaponPicker">
+      <div class="weapon-picker-head">
+        <div><h3 class="weapon-picker-title">Choose your weapon</h3><p class="note">Browse the catalogue or search by weapon name and type.</p></div>
+        <span class="weapon-count" id="weaponCount"></span>
+      </div>
+      <label class="weapon-search-label">Search weapons<input id="weaponSearch" type="search" placeholder="Search weapons..." autocomplete="off"></label>
+      <div class="weapon-filters" id="weaponFilters" role="group" aria-label="Filter weapons by type">
+        <button type="button" class="weapon-filter is-active" data-weapon-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="weapon-filter" data-weapon-filter="light" aria-pressed="false">Light</button>
+        <button type="button" class="weapon-filter" data-weapon-filter="medium" aria-pressed="false">Medium</button>
+        <button type="button" class="weapon-filter" data-weapon-filter="heavy" aria-pressed="false">Heavy</button>
+      </div>
+      <div class="weapon-list" id="weaponList" role="listbox" aria-label="Available weapons"></div>
+      <select id="weapon" hidden aria-hidden="true" tabindex="-1"></select>
     </div>
   </section>
 
