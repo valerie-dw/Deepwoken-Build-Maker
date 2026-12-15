@@ -613,11 +613,12 @@ body[data-width="fit"] main{width:100%;max-width:none}
 @media(max-width:520px){.weapon-pve-controls{grid-template-columns:1fr 1fr}.weapon-pve-field:last-child{grid-column:1/-1}}
 
 
-/* Collapsible selected-weapon panel */
-.selected-weapon-collapse{margin:0 0 12px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--accent) 3%,var(--panel));overflow:hidden;min-width:0}
-.selected-weapon-collapse>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;color:var(--ink);font-weight:750;cursor:pointer;list-style:none;user-select:none}
+/* Clean, compact selected-weapon disclosure */
+.selected-weapon-collapse{margin:0 0 12px;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.selected-weapon-collapse>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;color:var(--ink);font-size:.86rem;font-weight:650;cursor:pointer;list-style:none;user-select:none;transition:background .15s ease}
 .selected-weapon-collapse>summary::-webkit-details-marker{display:none}
-.selected-weapon-collapse>summary::after{content:"＋";color:var(--accent);font-size:1rem;line-height:1}
-.selected-weapon-collapse[open]>summary::after{content:"−"}
-.selected-weapon-collapse>summary:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
-.selected-weapon-collapse .selected-weapon-box{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
+.selected-weapon-collapse>summary::after{content:"";flex:0 0 7px;width:7px;height:7px;margin-right:3px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg) translateY(-2px);transition:transform .15s ease}
+.selected-weapon-collapse[open]>summary::after{transform:rotate(225deg) translate(-1px,-1px)}
+.selected-weapon-collapse>summary:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.selected-weapon-collapse>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.selected-weapon-collapse .selected-weapon-box{margin:0;padding:12px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
