@@ -1272,15 +1272,22 @@ function renderSelectedWeapon(){
   $("selectedWeaponName").textContent=w.name;
   $("selectedWeaponType").textContent=(w.type?w.type.charAt(0).toUpperCase()+w.type.slice(1):"Weapon")+(w.category?" · "+w.category:"")+(weaponIsHybrid(w)?" · Hybrid":"");
   var power=$("selectedWeaponPower");power.hidden=!w.powerReq;power.textContent=w.powerReq?"Power "+w.powerReq:"";
-  var stats=$("selectedWeaponStats");stats.innerHTML="";
+  var combat=$("selectedWeaponStats");combat.innerHTML="";
+  var values=w.stats||{},fields=[
+    ["Damage",values.damage],["Scaling",values.scaling],["Posture Damage",values.posture],["Range",values.range],["Swing Speed",values.swingSpeed],["Endlag",values.endlag]
+  ];
+  fields.forEach(function(field){
+    var row=document.createElement("div");row.className="selected-weapon-stat";
+    var label=document.createElement("span");label.textContent=field[0];
+    var value=document.createElement("strong");value.textContent=field[1]||"Not listed";
+    row.appendChild(label);row.appendChild(value);combat.appendChild(row);
+  });
+  var reqHost=$("selectedWeaponRequirements");reqHost.innerHTML="";
   var req=w.req||{},keys=Object.keys(req);
-  if(keys.length){
-    keys.forEach(function(k){var row=document.createElement("div");row.className="selected-weapon-stat";var label=document.createElement("span");label.textContent=nm(k);var value=document.createElement("strong");value.textContent=String(req[k]);row.appendChild(label);row.appendChild(value);stats.appendChild(row)});
-  }else{
-    var none=document.createElement("span");none.className="selected-weapon-no-req";none.textContent="No listed stat requirements";stats.appendChild(none);
-  }
-  if(w.oathReq){var oath=document.createElement("div");oath.className="selected-weapon-note";oath.textContent="Requires the "+w.oathReq+" Oath";stats.appendChild(oath)}
-  if(w.oathAlt){var alt=document.createElement("div");alt.className="selected-weapon-note";alt.textContent="Requirement waived with "+w.oathAlt+" Oath";stats.appendChild(alt)}
+  if(keys.length){keys.forEach(function(k){var row=document.createElement("div");row.className="selected-weapon-stat";var label=document.createElement("span");label.textContent=nm(k);var value=document.createElement("strong");value.textContent=String(req[k]);row.appendChild(label);row.appendChild(value);reqHost.appendChild(row)});}
+  else{var none=document.createElement("span");none.className="selected-weapon-no-req";none.textContent="No listed stat requirements";reqHost.appendChild(none)}
+  if(w.oathReq){var oath=document.createElement("div");oath.className="selected-weapon-note";oath.textContent="Requires the "+w.oathReq+" Oath";reqHost.appendChild(oath)}
+  if(w.oathAlt){var alt=document.createElement("div");alt.className="selected-weapon-note";alt.textContent="Requirement waived with "+w.oathAlt+" Oath";reqHost.appendChild(alt)}
   var source=$("selectedWeaponSource");source.hidden=!w.source;source.textContent=w.source||"";
 }
 function renderWeaponPicker(){
