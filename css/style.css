@@ -516,3 +516,28 @@ body[data-width="fit"] main{width:100%;max-width:none}
 @media(max-width:520px){#masteryPreview .mastery-stat-groups{grid-template-columns:1fr}#masteryPreview .mastery-dialog{padding:14px}}
 @media(prefers-reduced-motion:no-preference){#masteryPreview .mastery-dialog{animation:masteryPop .16s ease-out}@keyframes masteryPop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
 
+
+/* Weapon catalogue picker */
+.weapon-picker{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);min-width:0}
+.weapon-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.weapon-picker-title{margin:0 0 3px;color:var(--ink);font-size:1rem}
+.weapon-picker-head .note{margin:0;font-size:.82rem}
+.weapon-count{flex:none;padding:4px 7px;border:1px solid var(--line);border-radius:999px;color:var(--mute);font-size:.75rem;white-space:nowrap}
+.weapon-search-label{display:block;font-size:.84rem;color:var(--mute)}
+.weapon-search-label input{display:block;width:100%;margin-top:4px}
+.weapon-filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.weapon-filter{min-height:32px;padding:5px 12px;background:var(--panel);color:var(--mute);border:1px solid var(--line);font-size:.82rem}
+.weapon-filter.is-active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.weapon-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:390px;overflow-y:auto;overflow-x:hidden;padding:2px 5px 2px 2px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 72%,var(--mute)) transparent}
+.weapon-list::-webkit-scrollbar{width:8px}
+.weapon-list::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 68%,var(--line));border:2px solid transparent;border-radius:999px;background-clip:padding-box}
+.weapon-card{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:78px;padding:9px 10px;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:7px;transition:border-color .16s,background .16s,box-shadow .16s}
+.weapon-card:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.weapon-card.is-selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--panel));box-shadow:inset 0 0 0 1px var(--accent)}
+.weapon-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:5px}
+.weapon-card-name{font-size:.87rem;line-height:1.25;overflow-wrap:anywhere}
+.weapon-power{flex:none;color:var(--accent);font-size:.68rem;font-weight:700}
+.weapon-card-meta,.weapon-card-req{font-size:.72rem;line-height:1.35;color:var(--mute)}
+.weapon-card-req{color:var(--ink);opacity:.82}
+.weapon-empty{grid-column:1/-1;margin:0;padding:18px 8px;text-align:center;color:var(--mute);font-size:.88rem}
+@media(max-width:380px){.weapon-list{grid-template-columns:minmax(0,1fr)}.weapon-picker{padding:10px}}
