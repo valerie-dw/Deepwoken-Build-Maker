@@ -1264,6 +1264,25 @@ function fillSelect(id,list,cur){
 }
 var weaponTypeFilter="all",weaponCategoryFilter="all",weaponHybridFilter=false;
 function weaponIsHybrid(w){var req=w.req||{};return ["HVY","MED","LHT"].filter(function(k){return Number(req[k])>0}).length>1}
+function renderSelectedWeapon(){
+  var box=$("selectedWeaponBox");if(!box)return;
+  var w=byName(D.weapons,S.weapon),empty=$("selectedWeaponEmpty"),details=$("selectedWeaponDetails");
+  if(!w){empty.hidden=false;details.hidden=true;return}
+  empty.hidden=true;details.hidden=false;
+  $("selectedWeaponName").textContent=w.name;
+  $("selectedWeaponType").textContent=(w.type?w.type.charAt(0).toUpperCase()+w.type.slice(1):"Weapon")+(w.category?" · "+w.category:"")+(weaponIsHybrid(w)?" · Hybrid":"");
+  var power=$("selectedWeaponPower");power.hidden=!w.powerReq;power.textContent=w.powerReq?"Power "+w.powerReq:"";
+  var stats=$("selectedWeaponStats");stats.innerHTML="";
+  var req=w.req||{},keys=Object.keys(req);
+  if(keys.length){
+    keys.forEach(function(k){var row=document.createElement("div");row.className="selected-weapon-stat";var label=document.createElement("span");label.textContent=nm(k);var value=document.createElement("strong");value.textContent=String(req[k]);row.appendChild(label);row.appendChild(value);stats.appendChild(row)});
+  }else{
+    var none=document.createElement("span");none.className="selected-weapon-no-req";none.textContent="No listed stat requirements";stats.appendChild(none);
+  }
+  if(w.oathReq){var oath=document.createElement("div");oath.className="selected-weapon-note";oath.textContent="Requires the "+w.oathReq+" Oath";stats.appendChild(oath)}
+  if(w.oathAlt){var alt=document.createElement("div");alt.className="selected-weapon-note";alt.textContent="Requirement waived with "+w.oathAlt+" Oath";stats.appendChild(alt)}
+  var source=$("selectedWeaponSource");source.hidden=!w.source;source.textContent=w.source||"";
+}
 function renderWeaponPicker(){
   var q=String(($("weaponSearch")&&$("weaponSearch").value)||"").trim().toLowerCase();
   var all=D.weapons||[];
@@ -1277,6 +1296,7 @@ function renderWeaponPicker(){
     return matchesCategory&&matchesHybrid&&matchesQuery;
   }).sort(function(a,b){return (a.category||"Other").localeCompare(b.category||"Other")||a.name.localeCompare(b.name)});
   var host=$("weaponList");if(!host)return;
+  renderSelectedWeapon();
   host.innerHTML="";
   var count=$("weaponCount");if(count)count.textContent=list.length+" / "+all.length+" weapons";
   list.forEach(function(w){
