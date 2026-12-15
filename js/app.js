@@ -1332,7 +1332,8 @@ function renderSelectedWeapon(){
     var value=document.createElement("strong");value.textContent=field[1]||"Not listed";
     row.appendChild(label);row.appendChild(value);combat.appendChild(row);
   });
-  renderWeaponDamage(w);\n  var reqHost=$("selectedWeaponRequirements");reqHost.innerHTML="";
+  renderWeaponDamage(w);
+  var reqHost=$("selectedWeaponRequirements");reqHost.innerHTML="";
   var req=w.req||{},keys=Object.keys(req);
   if(keys.length){keys.forEach(function(k){var row=document.createElement("div");row.className="selected-weapon-stat";var label=document.createElement("span");label.textContent=nm(k);var value=document.createElement("strong");value.textContent=String(req[k]);row.appendChild(label);row.appendChild(value);reqHost.appendChild(row)});}
   else{var none=document.createElement("span");none.className="selected-weapon-no-req";none.textContent="No listed stat requirements";reqHost.appendChild(none)}
