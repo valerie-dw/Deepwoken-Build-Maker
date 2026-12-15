@@ -1395,7 +1395,7 @@ function update(){
 
 $("weapon").addEventListener("change",function(e){S.weapon=e.target.value;update()});
 if($("weaponSearch"))$("weaponSearch").addEventListener("input",renderWeaponPicker);
-if($("weaponList"))$("weaponList").addEventListener("click",function(e){var b=e.target.closest("[data-weapon-name]");if(!b)return;S.weapon=b.dataset.weaponName;$("weapon").value=S.weapon;update()});
+if($("weaponList"))$("weaponList").addEventListener("click",function(e){var b=e.target.closest("[data-weapon-name]");if(!b)return;S.weapon=b.dataset.weaponName;$("weapon").value=S.weapon;renderWeaponPicker();update()});
 if($("weaponFilters"))$("weaponFilters").addEventListener("click",function(e){var b=e.target.closest("[data-weapon-filter]");if(!b)return;weaponTypeFilter=b.dataset.weaponFilter;renderWeaponPicker()});
 $("oath").addEventListener("change",function(e){S.oath=e.target.value;renderTalents();update()});
 $("blasOn").addEventListener("change",function(e){if(e.target.checked&&!BL.on)BL.startTotal=total();BL.on=e.target.checked;update()});
