@@ -903,7 +903,7 @@ var SAMPLE={
   ],
   "talents": window.DEEPWOKEN_TALENTS
 };
-var D=JSON.parse(JSON.stringify(SAMPLE));
+var D=JSON.parse(JSON.stringify(SAMPLE));\nif(window.DEEPWOKEN_WEAPONS&&window.DEEPWOKEN_WEAPONS.length)D.weapons=window.DEEPWOKEN_WEAPONS.slice();
 var S={stats:{},weapon:"",oath:"",resonance:"",talents:[],mantras:[],multifaceted:false};
 var $=function(id){return document.getElementById(id)};
 function byName(list,n){for(var i=0;i<list.length;i++)if(list[i].name===n)return list[i];return null}
