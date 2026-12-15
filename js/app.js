@@ -903,7 +903,8 @@ var SAMPLE={
   ],
   "talents": window.DEEPWOKEN_TALENTS
 };
-var D=JSON.parse(JSON.stringify(SAMPLE));\nif(window.DEEPWOKEN_WEAPONS&&window.DEEPWOKEN_WEAPONS.length)D.weapons=window.DEEPWOKEN_WEAPONS.slice();
+var D=JSON.parse(JSON.stringify(SAMPLE));
+if(window.DEEPWOKEN_WEAPONS&&window.DEEPWOKEN_WEAPONS.length)D.weapons=window.DEEPWOKEN_WEAPONS.slice();
 var S={stats:{},weapon:"",oath:"",resonance:"",talents:[],mantras:[],multifaceted:false};
 var $=function(id){return document.getElementById(id)};
 function byName(list,n){for(var i=0;i<list.length;i++)if(list[i].name===n)return list[i];return null}
@@ -1258,7 +1259,7 @@ function generate(text,ai){
 function fillSelect(id,list,cur){
   var sel=$(id);sel.innerHTML="";
   var none=document.createElement("option");none.value="";none.textContent="None";sel.appendChild(none);
-  list.forEach(function(x){var op=document.createElement("option");op.value=x.name;op.textContent=x.name+((x.note||x.req||x.bonus)?" ("+(x.note||reqText(x.req||x.bonus))+")":"");sel.appendChild(op)});
+  list.forEach(function(x){var op=document.createElement("option");op.value=x.name;var detail=x.category?(x.type.charAt(0).toUpperCase()+x.type.slice(1)+" · "+x.category+(Object.keys(x.req||{}).length?" · "+reqText(x.req):"")):(x.note||reqText(x.req||x.bonus));op.textContent=x.name+(detail?" ("+detail+")":"");sel.appendChild(op)});
   sel.value=cur||"";
 }
 function render(){
@@ -1364,7 +1365,8 @@ function update(){
   fixUI();
 }
 
-$("weapon").addEventListener("change",function(e){S.weapon=e.target.value;update()});\nif($("weaponSearch"))$("weaponSearch").addEventListener("input",function(){var q=this.value.trim().toLowerCase();var list=(D.weapons||[]).filter(function(w){return !q||[w.name,w.type,w.category].join(" ").toLowerCase().indexOf(q)>=0});if(S.weapon&&!list.some(function(w){return w.name===S.weapon})){var selected=byName(D.weapons,S.weapon);if(selected)list.unshift(selected)}fillSelect("weapon",list,S.weapon)});
+$("weapon").addEventListener("change",function(e){S.weapon=e.target.value;update()});
+if($("weaponSearch"))$("weaponSearch").addEventListener("input",function(){var q=this.value.trim().toLowerCase();var list=(D.weapons||[]).filter(function(w){return !q||[w.name,w.type,w.category].join(" ").toLowerCase().indexOf(q)>=0});if(S.weapon&&!list.some(function(w){return w.name===S.weapon})){var selected=byName(D.weapons,S.weapon);if(selected)list.unshift(selected)}fillSelect("weapon",list,S.weapon)});
 $("oath").addEventListener("change",function(e){S.oath=e.target.value;renderTalents();update()});
 $("blasOn").addEventListener("change",function(e){if(e.target.checked&&!BL.on)BL.startTotal=total();BL.on=e.target.checked;update()});
 $("egoPendingHand").addEventListener("change",function(e){EGO.pendingHand=e.target.checked;renderEgo()});
