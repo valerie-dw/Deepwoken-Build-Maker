@@ -2749,7 +2749,7 @@ function aiChatSystem(userText){
     snap={stats:cp(S.stats),stage:SH.on?"post-shrine":"pre-shrine",weapon:S.weapon||"",oath:S.oath||"",race:S.race||"",origin:S.origin||"",murmur:S.murmur||"",bell:S.resonance||"",talents:(S.talents||[]).slice(),mantras:(S.mantras||[]).map(function(x){return typeof x==="string"?x:(x&&x.name)||String(x)}),boons:(S.boons||[]).slice(),flaws:(S.flaws||[]).slice(),shrine:!!SH.on,power:lvlE(total()),used:total(),remaining:Math.max(0,capNow()-total())};
     if(needsStats){snap.pre=SH.pre?cp(SH.pre):(!SH.on?cp(S.stats):null);snap.post=SH.post?cp(SH.post):(SH.on?cp(S.stats):null)}
     parts.push("CURRENT BUILD (authoritative): "+JSON.stringify(snap)+".");
-    parts.push("For build analysis, use only supplied state. For edits, return only requested fields. Stat edits: stats=active stage; preStats=pre-shrine; postStats=post-shrine. Never silently change the other stage. Manual values may exceed planner caps when explicitly requested. Add/remove talents by exact name and do not block manual requests on requirements. Validate selectable names against supplied lists.");
+    parts.push("For build analysis, use only supplied state. For stat edits, DEFAULT TO THE CURRENT VISIBLE/ACTIVE STATS in the builder: return changes in stats, regardless of whether Shrine of Order is enabled. Do NOT require the user to say pre-shrine or post-shrine. Only target a separate stage when the user explicitly says pre-shrine/before Shrine or post-shrine/after Shrine: then use preStats or postStats respectively. Never infer a stage-specific target from Shrine being enabled; current-state edits always mean stats. Return only requested fields. Manual values may exceed planner caps when explicitly requested. Add/remove talents by exact name and do not block manual requests on requirements. Validate selectable names against supplied lists.");
     if(needsStats&&editing)parts.push("STAT RULES: "+statRulesText());
     if(needsTalent){
       var chosen=(S.talents||[]).map(function(n){var t=byName(D.talents||[],n);return t?{name:t.name,rarity:t.rarity,requirements:t.req||{},prerequisites:t.prereqs||[],exclusions:t.excludes||[],description:String(t.desc||"").slice(0,180)}:{name:n}});
@@ -2842,11 +2842,32 @@ function aiChatApply(a){
    applied response is ignored even if the completion handler runs again. */
 var AI_CHAT_APPLIED_REQUESTS={};
 try{AI_CHAT_APPLIED_REQUESTS=JSON.parse(sessionStorage.getItem("dw_valerie_applied_requests")||"{}")||{}}catch(e){AI_CHAT_APPLIED_REQUESTS={}}
+function aiChatNormalizeStatTarget(result,requestRecord){
+  result=Object.assign({},result||{});
+  var prompt=String(requestRecord&&requestRecord.userText||"").toLowerCase();
+  var explicitPre=/\\b(pre[ -]?shrine|before (?:the )?shrine(?: of order)?|before order)\\b/.test(prompt);
+  var explicitPost=/\\b(post[ -]?shrine|after (?:the )?shrine(?: of order)?|after order)\\b/.test(prompt);
+  var target=explicitPre&&!explicitPost?"preStats":explicitPost&&!explicitPre?"postStats":"stats";
+  if(target==="stats"){
+    var activeStage=requestRecord&&requestRecord.buildSnapshot&&requestRecord.buildSnapshot.shrineActive?"postStats":"preStats";
+    var patch=result.stats&&Object.keys(result.stats).length?result.stats:
+      (result[activeStage]&&Object.keys(result[activeStage]).length?result[activeStage]:
+      (result.preStats&&Object.keys(result.preStats).length?result.preStats:result.postStats));
+    if(patch&&Object.keys(patch).length)result.stats=patch;
+    delete result.preStats;delete result.postStats;
+  }else{
+    var patch2=result[target]&&Object.keys(result[target]).length?result[target]:result.stats;
+    if(patch2&&Object.keys(patch2).length)result[target]=patch2;
+    delete result.stats;
+    delete result[target==="preStats"?"postStats":"preStats"];
+  }
+  return result;
+}
 function aiChatApplyOnce(requestRecord,result){
   var requestKey=String(requestRecord&&requestRecord.createdAt||"");
   if(!requestKey)throw new Error("Missing saved request timestamp; refusing an untracked build edit.");
   if(AI_CHAT_APPLIED_REQUESTS[requestKey])return [];
-  var changes=aiChatApply(result||{});
+  var changes=aiChatApply(aiChatNormalizeStatTarget(result||{},requestRecord));
   AI_CHAT_APPLIED_REQUESTS[requestKey]=Date.now();
   var keys=Object.keys(AI_CHAT_APPLIED_REQUESTS);
   if(keys.length>50){keys.sort(function(a,b){return AI_CHAT_APPLIED_REQUESTS[a]-AI_CHAT_APPLIED_REQUESTS[b]});keys.slice(0,keys.length-50).forEach(function(k){delete AI_CHAT_APPLIED_REQUESTS[k]})}
