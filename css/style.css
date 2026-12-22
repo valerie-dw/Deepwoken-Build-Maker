@@ -735,3 +735,10 @@ main{width:min(calc(100% - 32px),640px);max-width:640px}
 main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout{max-width:600px}
 main>.prompt,main>.tabs,#builderLayout{max-width:600px}
 @media(max-width:900px){main{width:min(calc(100% - 24px),640px)}}
+
+
+/* Further narrow the centered builder rail. */
+main{width:min(calc(100% - 32px),560px);max-width:560px}
+main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout{max-width:520px}
+main>.prompt,main>.tabs,#builderLayout{max-width:520px}
+@media(max-width:900px){main{width:min(calc(100% - 24px),560px)}}
