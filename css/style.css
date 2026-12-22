@@ -641,3 +641,78 @@ body[data-width="fit"] main{width:100%;max-width:none}
   .weapon-pve-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
   .weapon-pve-field:last-child{grid-column:1/-1}
 }
+
+
+/* ── Visual refresh: calmer surfaces, clearer hierarchy, roomier layout ── */
+:root:not([data-palette]){
+  --bg:#111a20;
+  --panel:#1a2730;
+  --ink:#e5edf0;
+  --mute:#9aabb2;
+  --line:#2c3d47;
+  --accent:#76b9b0;
+  --accent-ink:#10201f;
+  --bad:#e28b78;
+  --ok:#91c9a0;
+  color-scheme:dark;
+}
+:root:not([data-palette]) body{background:radial-gradient(ellipse at 50% -260px,#243a43 0,transparent 66%),var(--bg)}
+body{line-height:1.55;letter-spacing:.005em}
+main{width:min(100% - 40px,1440px);max-width:1440px;padding:34px 20px 64px}
+.head{align-items:center;margin-bottom:6px}
+h1{font-size:clamp(2rem,3vw,2.7rem);letter-spacing:-.035em}
+h2{font-size:1.28rem;letter-spacing:-.015em}
+h3{letter-spacing:-.01em}
+.sub{font-size:.96rem;max-width:68ch;margin-bottom:22px}
+#settingsBtn{border-radius:12px!important}
+button,input,select,textarea{border-radius:10px}
+button{font-weight:650}
+button.ghost{background:color-mix(in srgb,var(--panel) 62%,transparent)}
+input,select,textarea{background:color-mix(in srgb,var(--panel) 88%,var(--bg));border-color:var(--line)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 17%,transparent);outline:0}
+.prompt{max-width:920px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.12);margin-bottom:18px}
+.promptActions button{border-radius:9px}
+#buildMetaBox{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 96%,var(--accent)),var(--panel));padding:16px;box-shadow:0 8px 26px rgba(0,0,0,.1);margin:0 0 18px}
+.tabs{gap:6px;border:0;padding:5px;background:color-mix(in srgb,var(--panel) 88%,var(--bg));border:1px solid var(--line);border-radius:13px;width:max-content;max-width:100%;overflow-x:auto;margin:0 0 20px}
+.tab{border:0;border-radius:9px;padding:9px 18px;margin:0;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.tab:hover{background:color-mix(in srgb,var(--accent) 13%,var(--panel))}
+#builderLayout{min-width:0}
+.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:20px;align-items:start}
+.grid>section{min-width:0;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.grid>section>h2{margin-bottom:15px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+#idbox,.idbox{padding:13px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 58%,var(--panel));gap:10px}
+#stats,.budget{margin-top:14px}
+.statgroups{gap:12px}
+.group,.statgroup,.stat-card{border-radius:12px}
+.talentFilters{gap:10px;margin-bottom:12px}
+.talentBrowse,.chosen,.weapon-picker,.shrine-subpanel,#shrineBox,.shrine-extra-box{border-radius:13px}
+.talentBrowse{border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 42%,var(--panel));padding:12px}
+.talentPanelHead,.chosenHead,.weapon-picker-head{gap:12px}
+.chosen{background:color-mix(in srgb,var(--bg) 55%,var(--panel));border:1px solid var(--line);padding:13px}
+.talent-card,.talent,.talentItem{border-radius:9px}
+.weapon-picker{margin-top:16px;padding:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 38%,var(--panel))}
+.selected-weapon-collapse{border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 45%,var(--panel));overflow:hidden}
+.selected-weapon-collapse>summary{padding:12px 14px;font-weight:700}
+.selected-weapon-box{padding:13px}
+.weapon-filter{border-radius:9px}
+.weapon-list{border-radius:11px}
+#shrineBox,.shrine-extra-box{padding:16px;border:1px solid var(--line);background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.shrine-title-row,.subpanel-head,.ego-head{gap:12px}
+.setcard,.errbox{border-radius:12px}
+.drawer{border-radius:18px 0 0 18px}
+.mastery-dialog{border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.38)}
+.note{color:var(--mute)}
+@media(max-width:900px){
+  main{width:min(100% - 28px,760px);padding:26px 14px 48px}
+  .grid{grid-template-columns:1fr;gap:14px}
+  .grid>section{padding:15px}
+}
+@media(max-width:560px){
+  main{width:100%;padding:20px 12px 42px}
+  h1{font-size:1.9rem}
+  .tabs{width:100%;justify-content:flex-start}
+  .tab{padding:9px 14px}
+  .prompt{padding:10px}
+  #buildMetaBox{padding:13px}
+}
