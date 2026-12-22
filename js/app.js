@@ -2602,7 +2602,7 @@ function aiCallFree(text,o){
   function attempt(offset){
     if(offset>=services.length)return Promise.reject(new Error("All free no-key services were tried but none returned a usable answer. "+errors.join(" | ").slice(0,520)));
     var index=(start+offset)%services.length,service=services[index];
-    var body={model:service.model,messages:[{role:"system",content:aiSys(o,true)+"\\n\\nOUTPUT FORMAT: Return exactly one valid JSON object. Do not use Markdown fences or add commentary outside the JSON."},{role:"user",content:text}],response_format:{type:"json_object"},temperature:0.2};
+    var body={model:service.model,messages:[{role:"system",content:aiSys(o,true)+"\\n\\nOUTPUT FORMAT: Return exactly one valid JSON object. Do not use Markdown fences or add commentary outside the JSON."},{role:"user",content:text}],response_format:{type:"json_object"},max_tokens:o.maxTokens||1000,temperature:0.2};
     var controller=typeof AbortController!=="undefined"?new AbortController():null,timedOut=false,timer;
     var requestTimer=new Promise(function(_,reject){timer=setTimeout(function(){timedOut=true;if(controller)controller.abort();reject(new Error(service.name+" timed out after "+Math.round(timeoutMs/1000)+"s"))},timeoutMs)});
     var fetchOptions={method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)};
@@ -2662,7 +2662,7 @@ function aiCallSingle(text,o){
       if(!/\/chat\/completions$/.test(url))url+="/chat/completions";
     }
     if(c.key&&!pv.noKey)headers.authorization="Bearer "+c.key;
-    body={messages:[{role:"system",content:aiSys(o,true)},{role:"user",content:text}]};
+    body={messages:[{role:"system",content:aiSys(o,true)},{role:"user",content:text}],max_completion_tokens:o.maxTokens||1000};
     if(model)body.model=model;
     if(pv.json)body.response_format={type:"json_object"};
     pick=function(j){var m=j.choices&&j.choices[0]&&j.choices[0].message;return parseJsonText(m&&m.content)};
