@@ -3222,7 +3222,7 @@ $("aiHelpBtn").addEventListener("click",function(){var h=$("aiHelp"),o=h.hidden;
 $("aiOn").addEventListener("change",function(){AI.on=this.checked;syncPrompt();lsSet("dw_ai_on",AI.on?"1":"0");aiState(AI.on?"AI mode is on.":"AI mode is off.","ok")});
 $("aiSave").addEventListener("click",aiSave);
 function saveAIProfiles(){AI_PROFILES.forEach(function(p){var card=document.querySelector(".ai-provider-card[data-profile-id=\""+p.id+"\"]");if(!card)return;var key=card.querySelector('input[type="password"]'),inputs=card.querySelectorAll('input[type="text"]');if(key)p.key=key.value.trim();if(inputs[0])p.model=inputs[0].value.trim();if(inputs[1])p.url=inputs[1].value.trim()});aiProfileSave();AI.on=$("aiOn").checked;lsSet("dw_ai_on",AI.on?"1":"0");syncPrompt();aiState("Provider settings saved. Automatic failover is enabled.","ok")}
-$("aiSaveProfiles").addEventListener("click",saveAIProfiles);
+
 $("aiBudget").addEventListener("input",function(){var v=Math.max(1,Math.min(10,Math.round(+this.value||4)));this.value=v;$("aiBudgetValue").textContent=v;lsSet("dw_ai_budget",String(v))});
 $("aiResearch").addEventListener("change",function(){AI.research=this.checked;lsSet("dw_ai_research",AI.research?"1":"0")});
 
