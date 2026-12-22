@@ -2406,7 +2406,7 @@ function aiProfilesInit(){
   if(!AI_PROFILES.length){var prov=AI.prov&&AI.prov!=="free"?AI.prov:"groq",old=cfgOf(prov);AI_PROFILES.push({id:"p"+(++AI_PROFILE_SEQ),prov:prov,key:old.key||"",model:old.model||PROV[prov].model||"",url:old.url||(prov==="groq"?"https://api.groq.com/openai/v1":""),remember:!!old.remember})}
   aiProfileRender();aiProfileSave();
 }
-$("aiProviderAdd").addEventListener("click",aiProfileAdd);
+// The retired provider-add control is not present in the OpenAI-only settings UI.
 function aiLoad(){
   AI.on=lsGet("dw_ai_on")==="1";AI.prov="openai";
   var c=cfgOf("openai");c.model=c.model||PROV.openai.model;
