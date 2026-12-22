@@ -3326,6 +3326,10 @@ $("aiAuto").addEventListener("click",function(){if(!AI.busy)aiAutoTest(true)});
 aiLoad();
 function showTab(n){
   document.body.setAttribute("data-tab",n);
+  var talentSection=document.querySelector('#builderLayout [data-t="talents"]');
+  var weaponSection=document.querySelector('#builderLayout [data-t="loadout"]');
+  if(talentSection)talentSection.style.setProperty("display",n==="talents"?"block":"none","important");
+  if(weaponSection)weaponSection.style.setProperty("display",n==="loadout"?"block":"none","important");
   document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-tab")===n?"true":"false")});
   if(n!=="settings")LASTTAB=n;
 }
