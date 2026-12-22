@@ -730,3 +730,13 @@ body>main,main{display:block;width:min(100% - 40px,1440px);max-width:1440px;marg
 /* Center the single visible builder panel on the Stats tab. */
 body[data-tab="build"] #builderLayout .grid{grid-template-columns:minmax(0,min(100%,760px));justify-content:center;}
 body[data-tab="build"] #builderLayout .grid>section{width:100%;max-width:760px;justify-self:center;}
+
+
+/* Unify the page edges and make the centered builder column slightly narrower. */
+main{width:min(100% - 40px,720px);max-width:720px;margin-inline:auto;padding:28px 20px 56px;}
+main>.prompt,main>#buildMetaBox,main>.tabs,main>#builderLayout,main>#shrineScrollWrap{width:100%;max-width:100%;margin-left:auto;margin-right:auto;}
+main>.prompt{max-width:none;}
+body[data-tab="build"] #builderLayout .grid{width:100%;max-width:680px;margin-left:auto;margin-right:auto;grid-template-columns:minmax(0,1fr);justify-content:center;}
+body[data-tab="build"] #builderLayout .grid>section{width:100%;max-width:none;justify-self:stretch;}
+@media(max-width:900px){main{width:min(100% - 28px,720px);padding:24px 16px 48px;}}
+@media(max-width:560px){main{width:100%;padding:20px 12px 42px;}}
