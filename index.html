@@ -197,9 +197,10 @@
     <div class="setrow"><label>Provider</label><strong>OpenAI</strong></div>
     <p class="note">Valerie uses one OpenAI provider. Provider switching and automatic failover are disabled.</p>
     <div class="setrow" id="aiKeyRow"><label for="aiKey">API key</label><span class="modelwrap"><input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button id="aiTest" class="ghost" type="button">Test key</button></span></div>
-    <div class="setrow" id="aiModelLegacyRow"><label for="aiModel">Model</label><input id="aiModel" type="text" value="gpt-4o-mini" spellcheck="false" autocomplete="off"></div>
+    <div class="setrow" id="aiModelLegacyRow"><label for="aiModel">Model</label><span class="modelwrap"><input id="aiModel" type="text" value="gpt-4o-mini" spellcheck="false" autocomplete="off"><button id="aiAuto" class="ghost" type="button">Default</button></span></div>
+    <div id="aiUrlRow" hidden><input id="aiUrl" type="hidden"></div><div id="aiBudgetRow" hidden><input id="aiBudget" type="hidden" value="4"><output id="aiBudgetValue">4</output></div>
     <div class="setrow" id="aiRememberRow"><label for="aiRemember">Remember key</label><span><input type="checkbox" id="aiRemember"></span><span class="note rowdesc">Saved in this browser only. Leave off on a shared computer.</span></div>
-    <div class="btns ai-save-actions"><button id="aiSave" type="button">Save</button><button id="aiSaveProfiles" type="button" hidden>Save AI Settings</button><button id="aiForget" class="ghost ai-remove-key" type="button">Clear key</button></button></div>
+    <div class="btns ai-save-actions"><button id="aiSave" type="button">Save</button><button id="aiSaveProfiles" type="button" hidden>Save AI Settings</button><button id="aiForget" class="ghost ai-remove-key" type="button">Clear key</button></div>
     <p class="aistate" id="aiState" role="status"></p>
     <p class="note">Your key stays in this browser. Tap ? for privacy details.</p>
     </div>
