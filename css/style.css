@@ -750,3 +750,5 @@ main>.prompt,main>.tabs,#builderLayout{max-width:520px}
 #shrineScrollWrap>.shrine-extra-box{margin-top:18px!important;padding-top:16px!important;border-top:1px solid var(--line)!important;}
 #shrineScrollWrap .shrine-subpanel{background:color-mix(in srgb,var(--bg) 38%,var(--panel));}
 @media(max-width:560px){#shrineScrollWrap{padding:12px}}
+
+.shrine-panel-toggle{display:inline-flex;align-items:center;justify-content:center;margin:0 0 12px;padding:8px 13px;border:1px solid var(--line);font-size:.82rem;font-weight:700}
