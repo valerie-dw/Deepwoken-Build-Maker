@@ -398,21 +398,6 @@ details{margin-top:20px}
 textarea{width:100%;min-height:260px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
 
 
-#builderLayout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
-main.shrine-expanded{width:min(1192px,calc(100vw - 32px));max-width:none}
-/* Keep the builder at its original width and centered; position the Shrine in the free space beside it. */
-#builderLayout.shrine-beside{display:block;position:relative;width:100%;min-height:1px}
-#builderLayout.shrine-beside .grid{display:grid;grid-column:auto;justify-self:center;margin:0 auto;width:100%;max-width:512px;min-width:0}
-#shrineScrollWrap{width:100%;min-width:0}
-#builderLayout.shrine-beside #shrineScrollWrap{position:absolute;left:calc(50% + 274px);top:0;width:min(372px,calc(50% - 274px));max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 72%,var(--mute)) transparent}
-#builderLayout.shrine-beside #shrineScrollWrap::-webkit-scrollbar{width:8px}
-#builderLayout.shrine-beside #shrineScrollWrap::-webkit-scrollbar-track{background:transparent;border-radius:999px}
-#builderLayout.shrine-beside #shrineScrollWrap::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 68%,var(--line));border:2px solid transparent;border-radius:999px;background-clip:padding-box;min-height:28px}
-#builderLayout.shrine-beside #shrineScrollWrap::-webkit-scrollbar-thumb:hover{background:var(--accent);border:1px solid transparent;background-clip:padding-box}
-#builderLayout.shrine-beside #shrineScrollWrap::-webkit-scrollbar-thumb:active{background:var(--accent)}
-#builderLayout.shrine-beside #shrineBox{width:calc(100% - 12px);margin:0!important;padding:14px;box-sizing:border-box}
-#builderLayout.shrine-beside .shrine-extra-box{width:calc(100% - 12px);margin:10px 6px 0;box-sizing:border-box}
-#builderLayout.shrine-beside #shrineBox .shrine-title-row{position:sticky;top:-14px;z-index:2;background:var(--panel);margin:-14px -14px 12px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
 .shrine-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .shrine-title-row h2{margin:0}
 #shrineMoveBtn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:0;font-size:1.15rem;line-height:1}
@@ -718,63 +703,24 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 }
 
 
-/* Keep the full builder workspace centered at every viewport size. */
-html,body{width:100%;}
-body{display:block;}
-body>main,main{display:block;width:min(100% - 40px,1440px);max-width:1440px;margin-left:auto!important;margin-right:auto!important;}
-#builderLayout{width:100%;max-width:100%;margin-left:auto;margin-right:auto;}
-@media(max-width:900px){body>main,main{width:min(100% - 28px,760px);margin-left:auto!important;margin-right:auto!important;}}
-@media(max-width:560px){body>main,main{width:100%;margin-left:auto!important;margin-right:auto!important;}}
 
-
-/* Center the single visible builder panel on the Stats tab. */
-body[data-tab="build"] #builderLayout .grid{grid-template-columns:minmax(0,min(100%,760px));justify-content:center;}
-body[data-tab="build"] #builderLayout .grid>section{width:100%;max-width:760px;justify-self:center;}
-
-
-/* Unify the page edges and make the centered builder column slightly narrower. */
-main{width:min(100% - 40px,720px);max-width:720px;margin-inline:auto;padding:28px 20px 56px;}
-main>.prompt,main>#buildMetaBox,main>.tabs,main>#builderLayout,main>#shrineScrollWrap{width:100%;max-width:100%;margin-left:auto;margin-right:auto;}
-main>.prompt{max-width:none;}
-body[data-tab="build"] #builderLayout .grid{width:100%;max-width:680px;margin-left:auto;margin-right:auto;grid-template-columns:minmax(0,1fr);justify-content:center;}
-body[data-tab="build"] #builderLayout .grid>section{width:100%;max-width:none;justify-self:stretch;}
-@media(max-width:900px){main{width:min(100% - 28px,720px);padding:24px 16px 48px;}}
-@media(max-width:560px){main{width:100%;padding:20px 12px 42px;}}
-
-
-/* Force every top-level builder panel onto the same centered content rails. */
-body[data-width="fit"] main,body[data-width="fit"]>main{width:min(100% - 40px,720px)!important;max-width:720px!important;margin-left:auto!important;margin-right:auto!important;}
-main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout,main>#shrineScrollWrap{box-sizing:border-box;width:100%!important;max-width:680px!important;margin-left:auto!important;margin-right:auto!important;}
-main>#builderLayout .grid{box-sizing:border-box;width:100%!important;max-width:680px!important;margin-left:auto!important;margin-right:auto!important;grid-template-columns:minmax(0,1fr)!important;}
-main>#builderLayout .grid>section{box-sizing:border-box;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;}
-main>#shrineScrollWrap>section,main>#shrineScrollWrap>.shrine-extra-box{box-sizing:border-box;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;}
-@media(max-width:560px){body[data-width="fit"] main,body[data-width="fit"]>main{width:100%!important;max-width:100%!important;}main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout,main>#shrineScrollWrap{max-width:100%!important;}}
-
-
-/* Shrine panels are siblings of the main builder grid in the page layout. Match the builder column itself, not the wider page shell. */
-#shrineScrollWrap{display:block;box-sizing:border-box;width:min(100%,512px)!important;max-width:512px!important;min-width:0;margin:20px auto 0!important;}
-#shrineScrollWrap>#shrineBox,#shrineScrollWrap>.shrine-extra-box{display:block;box-sizing:border-box;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;}
-#shrineScrollWrap>.shrine-extra-box{margin-top:10px!important;}
-#shrineScrollWrap #shrineBox{margin-top:0!important;}
-@media(max-width:560px){#shrineScrollWrap{width:100%!important;max-width:100%!important;}}
-
-
-/* In expanded Shrine layout, make the rest of the builder use the same full-width rail as Shrine of Order. */
-main.shrine-expanded #builderLayout,
-main.shrine-expanded #builderLayout>.grid,
-main.shrine-expanded #builderLayout>.grid>section,
-main.shrine-expanded #shrineScrollWrap,
-main.shrine-expanded #shrineScrollWrap>#shrineBox,
-main.shrine-expanded #shrineScrollWrap>.shrine-extra-box{box-sizing:border-box;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;}
-main.shrine-expanded #builderLayout>.grid{grid-template-columns:minmax(0,1fr)!important;justify-self:stretch;}
-main.shrine-expanded #builderLayout>.grid>section{justify-self:stretch;}
-main.shrine-expanded #shrineScrollWrap{margin-top:20px!important;}
-
-
-/* One shared width rail for every builder and Shrine panel, including Shrine beside mode. */
-main #builderLayout{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:20px;width:100%!important;max-width:100%!important;}
-main #builderLayout>.grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:100%!important;margin:0!important;}
-main #builderLayout>.grid>section{width:100%!important;max-width:100%!important;min-width:0;justify-self:stretch;box-sizing:border-box;}
-main #builderLayout #shrineScrollWrap{position:static!important;display:block!important;width:100%!important;max-width:100%!important;min-width:0;margin:0!important;max-height:none!important;overflow:visible!important;box-sizing:border-box;}
-main #builderLayout #shrineScrollWrap>#shrineBox,main #builderLayout #shrineScrollWrap>.shrine-extra-box{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box;}
-main.shrine-expanded{width:min(1192px,calc(100vw - 32px))!important;max-width:1192px!important;}
+/* Valerie layout reset: one centered content rail, with every main panel stacked. */
+html,body{width:100%}
+body{display:block}
+main{display:block;box-sizing:border-box;width:min(calc(100% - 32px),720px);max-width:720px;margin:0 auto!important;padding:28px 20px 56px}
+main>*{box-sizing:border-box;min-width:0}
+main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout{width:100%;max-width:680px;margin-left:auto;margin-right:auto}
+main>.prompt{max-width:680px}
+main>.tabs{max-width:680px}
+#builderLayout{display:flex;flex-direction:column;align-items:stretch;gap:18px;width:100%;max-width:680px;margin:0 auto}
+#builderLayout>.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;width:100%;max-width:100%;margin:0}
+#builderLayout>.grid>section{display:block;width:100%;max-width:100%;min-width:0;justify-self:stretch;box-sizing:border-box}
+#shrineScrollWrap{display:block;position:static;width:100%;max-width:100%;min-width:0;margin:0!important;max-height:none;overflow:visible;box-sizing:border-box}
+#shrineScrollWrap>#shrineBox,#shrineScrollWrap>.shrine-extra-box{display:block;width:100%;max-width:100%;min-width:0;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+#shrineScrollWrap>.shrine-extra-box{margin-top:10px!important}
+#shrineBox{margin-top:0!important}
+.grid{grid-template-columns:minmax(0,1fr)}
+.grid>section{width:100%;max-width:100%;min-width:0}
+.talentLayout{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){main{width:min(calc(100% - 24px),720px);padding:24px 14px 48px}.talentLayout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){main{width:100%;padding:20px 12px 42px}main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout{max-width:100%}.tabs{width:100%}}
