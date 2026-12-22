@@ -1788,15 +1788,6 @@ $("shrineExtraToggle").addEventListener("click",function(){
   this.title=expanded?"Expand additional options":"Minimize additional options";
   this.setAttribute("aria-label",this.title);
 });
-$("shrineMoveBtn").addEventListener("click",function(){
-  var layout=$("builderLayout"),beside=!layout.classList.contains("shrine-beside");
-  layout.classList.toggle("shrine-beside",beside);
-  document.querySelector("main").classList.toggle("shrine-expanded",beside);
-  this.setAttribute("aria-pressed",beside?"true":"false");
-  this.textContent=beside?"↓":"→";
-  this.title=beside?"Move Shrine of Order below the builder":"Move Shrine of Order beside the builder";
-  this.setAttribute("aria-label",this.title);
-});
 $("shrineBox").setAttribute("data-t","build");
 $("dataPanel").setAttribute("data-t","data");
 $("dataPanel").open=true;
