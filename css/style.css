@@ -740,3 +740,12 @@ body[data-tab="build"] #builderLayout .grid{width:100%;max-width:680px;margin-le
 body[data-tab="build"] #builderLayout .grid>section{width:100%;max-width:none;justify-self:stretch;}
 @media(max-width:900px){main{width:min(100% - 28px,720px);padding:24px 16px 48px;}}
 @media(max-width:560px){main{width:100%;padding:20px 12px 42px;}}
+
+
+/* Force every top-level builder panel onto the same centered content rails. */
+body[data-width="fit"] main,body[data-width="fit"]>main{width:min(100% - 40px,720px)!important;max-width:720px!important;margin-left:auto!important;margin-right:auto!important;}
+main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout,main>#shrineScrollWrap{box-sizing:border-box;width:100%!important;max-width:680px!important;margin-left:auto!important;margin-right:auto!important;}
+main>#builderLayout .grid{box-sizing:border-box;width:100%!important;max-width:680px!important;margin-left:auto!important;margin-right:auto!important;grid-template-columns:minmax(0,1fr)!important;}
+main>#builderLayout .grid>section{box-sizing:border-box;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;}
+main>#shrineScrollWrap>section,main>#shrineScrollWrap>.shrine-extra-box{box-sizing:border-box;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;}
+@media(max-width:560px){body[data-width="fit"] main,body[data-width="fit"]>main{width:100%!important;max-width:100%!important;}main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout,main>#shrineScrollWrap{max-width:100%!important;}}
