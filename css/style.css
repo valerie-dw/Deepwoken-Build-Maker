@@ -724,3 +724,7 @@ main>.tabs{max-width:680px}
 .talentLayout{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:900px){main{width:min(calc(100% - 24px),720px);padding:24px 14px 48px}.talentLayout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){main{width:100%;padding:20px 12px 42px}main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout{max-width:100%}.tabs{width:100%}}
+
+/* Restore tab visibility after the single-column layout reset. */
+#builderLayout [data-t="talents"],#builderLayout [data-t="loadout"]{display:none!important}
+body[data-tab="talents"] #builderLayout [data-t="talents"],body[data-tab="loadout"] #builderLayout [data-t="loadout"]{display:block!important}
