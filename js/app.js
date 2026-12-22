@@ -3327,9 +3327,11 @@ aiLoad();
 function showTab(n){
   document.body.setAttribute("data-tab",n);
   var statsSection=document.querySelector('#builderLayout [data-t="build"]');
+  var shrineSection=document.getElementById("shrineScrollWrap");
   var talentSection=document.querySelector('#builderLayout [data-t="talents"]');
   var weaponSection=document.querySelector('#builderLayout [data-t="loadout"]');
   if(statsSection)statsSection.style.setProperty("display",n==="build"?"block":"none","important");
+  if(shrineSection)shrineSection.style.setProperty("display",n==="build"?"block":"none","important");
   if(talentSection)talentSection.style.setProperty("display",n==="talents"?"block":"none","important");
   if(weaponSection)weaponSection.style.setProperty("display",n==="loadout"?"block":"none","important");
   document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-tab")===n?"true":"false")});
