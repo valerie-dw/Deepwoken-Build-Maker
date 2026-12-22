@@ -749,3 +749,11 @@ main>#builderLayout .grid{box-sizing:border-box;width:100%!important;max-width:6
 main>#builderLayout .grid>section{box-sizing:border-box;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;}
 main>#shrineScrollWrap>section,main>#shrineScrollWrap>.shrine-extra-box{box-sizing:border-box;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;}
 @media(max-width:560px){body[data-width="fit"] main,body[data-width="fit"]>main{width:100%!important;max-width:100%!important;}main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout,main>#shrineScrollWrap{max-width:100%!important;}}
+
+
+/* Shrine panels are siblings of the main builder grid in the page layout. Match the builder column itself, not the wider page shell. */
+#shrineScrollWrap{display:block;box-sizing:border-box;width:min(100%,512px)!important;max-width:512px!important;min-width:0;margin:20px auto 0!important;}
+#shrineScrollWrap>#shrineBox,#shrineScrollWrap>.shrine-extra-box{display:block;box-sizing:border-box;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;}
+#shrineScrollWrap>.shrine-extra-box{margin-top:10px!important;}
+#shrineScrollWrap #shrineBox{margin-top:0!important;}
+@media(max-width:560px){#shrineScrollWrap{width:100%!important;max-width:100%!important;}}
