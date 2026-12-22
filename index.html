@@ -182,42 +182,24 @@
     <div class="helphead settings-card-head"><h3><svg class="settings-heading-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64 7.06 7.06m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 11h.01M14 11h.01M10 14h4"/></svg>AI mode</h3><div class="settings-card-actions"><button id="aiHelpBtn" class="helpbtn ghost" type="button" aria-label="How to set up AI mode" aria-expanded="false" aria-controls="aiHelp">?</button><button type="button" class="ghost settings-collapse-toggle" data-settings-toggle="aiModeSettingsBody" aria-expanded="true" aria-controls="aiModeSettingsBody" aria-label="Collapse AI mode settings">⌄</button></div></div>
     <div id="aiModeSettingsBody" class="settings-card-body">
     <div id="aiHelp" class="helpbox" hidden>
-      <h4>Setting up AI mode</h4>
+      <h4>Setting up Valerie</h4>
       <ol>
-        <li>Pick a <b>Provider</b> below. <b>Free</b> needs no key, so you can skip to step 4, but it is slower and less smart.</li>
-        <li>Get an API key from that provider. You need an account with some credit on it:
-          <ul>
-            <li>Anthropic: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">console.anthropic.com</a></li>
-            <li>OpenAI: <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com</a></li>
-            <li>Google Gemini: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com</a></li>
-            <li>OpenRouter: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai</a></li>
-            <li>Groq: <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com</a></li>
-            <li>Other: any service that follows the OpenAI chat format. Also type its Base URL, and a model name.</li>
-          </ul></li>
-        <li>Paste the key into <b>API key</b> and press <b>Test key</b>. It checks the key looks right for that provider, loads the models and tries it. Then tap the Model box to pick one, or type a name yourself.</li>
-        <li>Press <b>Auto</b> next to the Model box to let the page try your available models one by one, smallest and most stable first, and fill in the first one that answers. Or pick a model yourself. Then press <b>Test key</b> to check that the chosen model works.</li>
-        <li>Tick <b>Use AI mode</b> and press <b>Save</b>. Tick <b>Remember key</b> first if you want it kept in this browser.</li>
-        <li>Type what you want in the box at the top, like "icy spear build with high agility", "a tanky support", or "a build like Zuko from Avatar", and press <b>Make build</b>.</li>
+        <li>Create an API key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">OpenAI Platform</a>.</li>
+        <li>Paste your key below and press <b>Test key</b>.</li>
+        <li>Keep the default model or enter another OpenAI model, then press <b>Save</b>.</li>
+        <li>Enable <b>Use AI mode</b> to start chatting with Valerie.</li>
       </ol>
-            <h4>Privacy and details</h4>
-      <p class="note">Your key stays in this browser and is sent only to the provider you pick, along with your prompt and the weapon, oath and talent list. With Online research on, the character's name is also searched on Wikipedia, a Fandom wiki for their series or game, and Reddit. Anyone using this page needs their own key.</p>
-      <p class="note">The Free option uses a public service (Pollinations). It works in small steps with short waits, so a build takes one to three minutes. Press Stop to build with what has finished; the Time limit does the same when it runs out. It spots characters from wording like "a build like Zuko".</p>
-      <p class="note">If AI mode fails for any reason, the normal keyword builder runs instead. "Other" works with any OpenAI-format service, including local servers.</p>
-      <p class="note">If the AI can't be reached, the normal keyword builder runs and a note under the prompt says why. Never share your key with anyone.</p>
+      <h4>Privacy</h4>
+      <p class="note">Your key is stored in this browser only if Remember key is enabled and is sent to OpenAI with your message and current build context. A browser-entered key is accessible to the page; do not treat it as a server-side secret.</p>
     </div>
-    <p class="note" style="margin-top:0">Lets an AI read your prompt, so wording like "a tanky fire mage with a spear" works. The builder still does the point math.</p>
     <div class="setrow"><label for="aiOn">Use AI mode</label><span><input type="checkbox" id="aiOn"></span></div>
     <div class="setrow"><label for="aiResearch">Online research</label><span><input type="checkbox" id="aiResearch"></span></div>
-    <div class="ai-providers-head"><div><b>AI Providers</b><p class="note">Add a box for each provider or API key. Free needs no key; API providers can be added more than once. Valerie tries the next box if a provider is rate-limited.</p></div><button id="aiProviderAdd" class="ghost" type="button" aria-label="Add provider">+</button></div>
-    <div id="aiProviderCards" class="ai-provider-cards"></div>
-    <div class="setrow" id="aiProvLegacyRow" hidden><label for="aiProv">Provider</label><select id="aiProv"></select></div>
-    <p class="note aifree" id="aiFreeNote" hidden>No key needed. Slower and less smart than paid options; a build takes 1 to 3 minutes.</p>
-    <div class="setrow" id="aiBudgetRow" hidden><label for="aiBudget">Time limit</label><span class="ai-budget-control"><input id="aiBudget" type="range" min="1" max="10" step="1" style="width:100%;min-height:0;padding:0"><span class="note"><output id="aiBudgetValue" for="aiBudget">4</output> minutes</span></span></div>
-    <div class="setrow" id="aiUrlRow" hidden><label for="aiUrl">Base URL</label><input id="aiUrl" type="text" spellcheck="false" placeholder="https://your-host/v1"></div>
-    <div class="setrow" id="aiKeyRow"><label for="aiKey">API key</label><span class="modelwrap"><input id="aiKey" type="password" autocomplete="off" spellcheck="false"><button id="aiTest" class="ghost" type="button">Test key</button></span></div>
-    <div class="setrow" id="aiModelLegacyRow"><label for="aiModel">Model</label><span class="modelwrap"><input id="aiModel" type="text" spellcheck="false" list="aiModelList" autocomplete="off"><button id="aiAuto" class="ghost" type="button" title="Try the available models and pick the first stable one that answers">Auto</button></span><datalist id="aiModelList"></datalist></div>
+    <div class="setrow"><label>Provider</label><strong>OpenAI</strong></div>
+    <p class="note">Valerie uses one OpenAI provider. Provider switching and automatic failover are disabled.</p>
+    <div class="setrow" id="aiKeyRow"><label for="aiKey">API key</label><span class="modelwrap"><input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button id="aiTest" class="ghost" type="button">Test key</button></span></div>
+    <div class="setrow" id="aiModelLegacyRow"><label for="aiModel">Model</label><input id="aiModel" type="text" value="gpt-4o-mini" spellcheck="false" autocomplete="off"></div>
     <div class="setrow" id="aiRememberRow"><label for="aiRemember">Remember key</label><span><input type="checkbox" id="aiRemember"></span><span class="note rowdesc">Saved in this browser only. Leave off on a shared computer.</span></div>
-    <div class="btns ai-save-actions"><button id="aiSave" type="button">Save</button><button id="aiSaveProfiles" type="button">Save AI Settings</button><button id="aiForget" class="ghost ai-remove-key" type="button" title="Clear every saved provider key and API key field" aria-label="Remove all keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m2 0-.9 14H6.9L6 6m4 4v6m4-6v6"/></svg><span>Remove all keys</span></button></div>
+    <div class="btns ai-save-actions"><button id="aiSave" type="button">Save</button><button id="aiSaveProfiles" type="button" hidden>Save AI Settings</button><button id="aiForget" class="ghost ai-remove-key" type="button">Clear key</button></button></div>
     <p class="aistate" id="aiState" role="status"></p>
     <p class="note">Your key stays in this browser. Tap ? for privacy details.</p>
     </div>
