@@ -3328,6 +3328,7 @@ function showTab(n){
   document.body.setAttribute("data-tab",n);
   var statsSection=document.querySelector('#builderLayout [data-t="build"]');
   var shrineSection=document.getElementById("shrineScrollWrap");
+  if(statsSection&&shrineSection&&shrineSection.parentElement!==statsSection)statsSection.appendChild(shrineSection);
   var talentSection=document.querySelector('#builderLayout [data-t="talents"]');
   var weaponSection=document.querySelector('#builderLayout [data-t="loadout"]');
   if(statsSection)statsSection.style.setProperty("display",n==="build"?"block":"none","important");
