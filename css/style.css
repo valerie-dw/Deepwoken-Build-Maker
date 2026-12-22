@@ -728,3 +728,10 @@ main>.tabs{max-width:680px}
 /* Restore tab visibility after the single-column layout reset. */
 #builderLayout [data-t="talents"],#builderLayout [data-t="loadout"]{display:none!important}
 body[data-tab="talents"] #builderLayout [data-t="talents"],body[data-tab="loadout"] #builderLayout [data-t="loadout"]{display:block!important}
+
+
+/* Narrower centered Valerie builder rail. */
+main{width:min(calc(100% - 32px),640px);max-width:640px}
+main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout{max-width:600px}
+main>.prompt,main>.tabs,#builderLayout{max-width:600px}
+@media(max-width:900px){main{width:min(calc(100% - 24px),640px)}}
