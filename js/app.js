@@ -2406,7 +2406,7 @@ function aiProfilesInit(){
   if(!AI_PROFILES.length){var prov=AI.prov&&AI.prov!=="free"?AI.prov:"groq",old=cfgOf(prov);AI_PROFILES.push({id:"p"+(++AI_PROFILE_SEQ),prov:prov,key:old.key||"",model:old.model||PROV[prov].model||"",url:old.url||(prov==="groq"?"https://api.groq.com/openai/v1":""),remember:!!old.remember})}
   aiProfileRender();aiProfileSave();
 }
-$("aiProviderAdd").addEventListener("click",aiProfileAdd);
+// Provider manager is retired; no provider-card controls are mounted.
 function aiLoad(){
   AI.on=lsGet("dw_ai_on")==="1";AI.prov="openai";
   var c=cfgOf("openai");c.model=c.model||PROV.openai.model;
@@ -3295,7 +3295,7 @@ function setSettings(o){
   $("settingsBtn").setAttribute("aria-pressed",o?"true":"false");
   $("settingsBox").setAttribute("aria-hidden",o?"false":"true");
 }
-$("settingsBtn").addEventListener("click",function(){aiClearAlert(false);setSettings(!document.body.classList.contains("settings-open"))});
+$("settingsBtn").addEventListener("click",function(){setSettings(!document.body.classList.contains("settings-open"))});
 function setBuildCheck(o){
   document.body.classList.toggle("build-check-open",o);
   $("buildCheckPanel").hidden=!o;
