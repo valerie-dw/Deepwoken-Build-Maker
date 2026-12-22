@@ -2739,11 +2739,11 @@ function aiChatSchema(){
 }
 function aiChatSystem(userText){
   var q=String(userText||"").toLowerCase();
-  var editing=/\\b(change|edit|set|make|add|remove|delete|increase|decrease|raise|lower|replace|switch|equip|put|give|take|adjust|rebalance)\\b/.test(q);
-  var buildTopic=/\\b(build|my stats|current stats|my weapon|my talents|my oath|my race|my origin|my murmur|my bell|my resonance|shrine|pre[ -]?shrine|post[ -]?shrine|attunement|talent|mantra|weapon|oath|race|origin|murmur|bell|resonance|boon|flaw|point budget|power level)\\b/.test(q);
+  var editing=/\b(change|edit|set|make|add|remove|delete|increase|decrease|raise|lower|replace|switch|equip|put|give|take|adjust|rebalance)\b/.test(q);
+  var buildTopic=/\b(build|my stats|current stats|my weapon|my talents|my oath|my race|my origin|my murmur|my bell|my resonance|shrine|pre[ -]?shrine|post[ -]?shrine|attunement|talent|mantra|weapon|oath|race|origin|murmur|bell|resonance|boon|flaw|point budget|power level)\b/.test(q);
   var needsBuild=editing||buildTopic;
-  var needsStats=/\\b(stat|strength|fortitude|agility|intelligence|willpower|charisma|attunement|shrine|pre[ -]?shrine|post[ -]?shrine|points|budget)\\b/.test(q);
-  var needsTalent=/\\btalent|prerequisite|requirement|exclusion|card\\b/.test(q);
+  var needsStats=/\b(stat|strength|fortitude|agility|intelligence|willpower|charisma|attunement|shrine|pre[ -]?shrine|post[ -]?shrine|points|budget)\b/.test(q);
+  var needsTalent=/\btalent|prerequisite|requirement|exclusion|card\b/.test(q);
   var snap=null,parts=["You are Valerie, a friendly, clever and capable assistant. Be natural, concise and useful; match the user's tone. Answer the latest message directly. For ordinary questions, do not edit the build. Only edit when clearly asked; make the smallest requested changes, preserve unrelated settings, and ask one focused question if necessary. Never invent Deepwoken mechanics or requirements; state uncertainty when needed."];
   if(needsBuild){
     snap={stats:cp(S.stats),stage:SH.on?"post-shrine":"pre-shrine",weapon:S.weapon||"",oath:S.oath||"",race:S.race||"",origin:S.origin||"",murmur:S.murmur||"",bell:S.resonance||"",talents:(S.talents||[]).slice(),mantras:(S.mantras||[]).map(function(x){return typeof x==="string"?x:(x&&x.name)||String(x)}),boons:(S.boons||[]).slice(),flaws:(S.flaws||[]).slice(),shrine:!!SH.on,power:lvlE(total()),used:total(),remaining:Math.max(0,capNow()-total())};
@@ -2756,16 +2756,16 @@ function aiChatSystem(userText){
       parts.push("SELECTED TALENTS: "+JSON.stringify(chosen.slice(0,30))+".");
     }
     var lists=[];
-    if(editing&&/\\bweapon\\b/.test(q))lists.push("weapons="+(D.weapons||[]).map(function(x){return x.name}).join("|"));
-    if(editing&&/\\boath\\b/.test(q))lists.push("oaths="+(D.oaths||[]).map(function(x){return x.name}).join("|"));
-    if(editing&&/\\brace\\b/.test(q))lists.push("races="+(D.races||[]).map(function(x){return x.name}).join("|"));
-    if(editing&&/\\borigin\\b/.test(q))lists.push("origins="+(D.origins||[]).map(function(x){return x.name}).join("|"));
-    if(editing&&/\\bmurmur\\b/.test(q))lists.push("murmurs="+(D.murmurs||[]).map(function(x){return x.name}).join("|"));
-    if(editing&&/\\b(talent|talents)\\b/.test(q))lists.push("talents="+(D.talents||[]).map(function(x){return x.name}).join("|"));
+    if(editing&&/\bweapon\b/.test(q))lists.push("weapons="+(D.weapons||[]).map(function(x){return x.name}).join("|"));
+    if(editing&&/\boath\b/.test(q))lists.push("oaths="+(D.oaths||[]).map(function(x){return x.name}).join("|"));
+    if(editing&&/\brace\b/.test(q))lists.push("races="+(D.races||[]).map(function(x){return x.name}).join("|"));
+    if(editing&&/\borigin\b/.test(q))lists.push("origins="+(D.origins||[]).map(function(x){return x.name}).join("|"));
+    if(editing&&/\bmurmur\b/.test(q))lists.push("murmurs="+(D.murmurs||[]).map(function(x){return x.name}).join("|"));
+    if(editing&&/\b(talent|talents)\b/.test(q))lists.push("talents="+(D.talents||[]).map(function(x){return x.name}).join("|"));
     if(lists.length)parts.push("VALID OPTIONS: "+lists.join("; "));
   }
   parts.push("Return JSON matching the supplied schema. For read-only questions, fill reply and omit all edit fields. Keep simple answers short; explain calculations and important trade-offs when useful.");
-  return parts.join("\\n");
+  return parts.join("\n");
 }
 function aiChatAdd(role,content,kind,animate){
   var host=$("aiChatMessages");if(!host)return;
