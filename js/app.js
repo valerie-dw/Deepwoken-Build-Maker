@@ -2719,39 +2719,53 @@ function aiChatStartCooldown(seconds){
   aiChatCooldownTick();
 }
 function aiChatSchema(){
-  var statProps={};STATS.forEach(function(k){statProps[k]={type:"integer",minimum:0,description:"Set this stat to an exact value when the player asks; manual edits may exceed normal planner caps."}});
+  var statProps={};STATS.forEach(function(k){statProps[k]={type:"integer",minimum:0}});
+  var statMap={type:"object",properties:statProps,additionalProperties:false};
   return {type:"object",properties:{
-    reply:{type:"string",description:"A helpful, natural-language answer to the player's Deepwoken question, grounded in the loaded build and supplied game data."},
-    stats:{type:"object",properties:statProps,additionalProperties:false,description:"Partial stat updates for the currently displayed stage only. Use for straightforward edits to the active stage."},
-    preStats:{type:"object",properties:statProps,additionalProperties:false,description:"Partial PRE-SHRINE stat updates. Use when the player asks to edit or rebalance pre-shrine stats. If Shrine is active, also provide the corresponding postStats so the build is adjusted consistently."},
-    postStats:{type:"object",properties:statProps,additionalProperties:false,description:"Partial POST-SHRINE stat updates. Use when Shrine is active and the player asks to change post-shrine stats or when a pre-shrine change requires recalculating the post-shrine build."},
-    weapon:{type:"string",description:"Exact weapon name to set, or empty if unchanged."},
-    oath:{type:"string",description:"Exact oath name to set, or empty if unchanged."},
-    race:{type:"string",description:"Exact race/aspect name to set, or empty if unchanged."},
-    removeRace:{type:"boolean",description:"True to remove the current race/aspect."},
-    origin:{type:"string",description:"Exact origin name to set, or empty if unchanged."},
-    murmur:{type:"string",description:"Exact murmur name to set, or empty if unchanged."},
-    resonance:{type:"string",description:"Exact resonance/bell name to set, or empty if unchanged."},
-    addTalents:{type:"array",items:{type:"string"},description:"Exact talent names to add."},
-    removeTalents:{type:"array",items:{type:"string"},description:"Exact talent names to remove."},
-  },required:["reply","stats","preStats","postStats","weapon","oath","race","origin","murmur","resonance","addTalents","removeTalents"]};
+    reply:{type:"string"},
+    stats:statMap,
+    preStats:statMap,
+    postStats:statMap,
+    weapon:{type:"string"},
+    oath:{type:"string"},
+    race:{type:"string"},
+    removeRace:{type:"boolean"},
+    origin:{type:"string"},
+    murmur:{type:"string"},
+    resonance:{type:"string"},
+    addTalents:{type:"array",items:{type:"string"}},
+    removeTalents:{type:"array",items:{type:"string"}}
+  },required:["reply"]};
 }
-function aiChatSystem(){
-  var selectedTalents=(S.talents||[]).map(function(n){var t=byName(D.talents||[],n);return t?{name:t.name,rarity:t.rarity,requirements:t.req||{},prerequisites:t.prereqs||[],exclusions:t.excludes||[],description:t.desc||"",notes:t.notes||[]}: {name:n}});
-  var selectedMantras=(S.mantras||[]).map(function(n){var m=byName(D.mantras||[],n);return m||n});
-  var snap={stats:cp(S.stats),activeStage:SH.on?"post-shrine":"pre-shrine",weapon:S.weapon||"",oath:S.oath||"",race:S.race||"",origin:S.origin||"",murmur:S.murmur||"",bell:S.resonance||"",multifaceted:!!S.multifaceted,boons:(S.boons||[]).slice(),flaws:(S.flaws||[]).slice(),talents:selectedTalents,mantras:selectedMantras,shrine:{active:!!SH.on,pre:SH.pre?cp(SH.pre):(!SH.on?cp(S.stats):null),post:SH.post?cp(SH.post):(SH.on?cp(S.stats):null)},power:lvlE(total()),pointsUsed:total(),pointsRemaining:Math.max(0,capNow()-total()),pointCap:capNow()};
-  var relevant=(D.talents||[]).filter(function(t){return (S.talents||[]).indexOf(t.name)>=0}).slice(0,100);
-  var selectedWeapon=byName(D.weapons||[],S.weapon),selectedOath=byName(D.oaths||[],S.oath),selectedRace=byName(D.races||[],S.race);
-  var refs={selectedWeapon:selectedWeapon||null,selectedOath:selectedOath||null,selectedRace:selectedRace||null,selectedTalents:relevant};
-  return "You are Valerie, a friendly, capable conversational AI companion inside the user's Deepwoken build maker. You are NOT limited to buildmaking or even to Deepwoken. You can have ordinary conversations, answer general questions, explain topics, brainstorm ideas, help with writing, discuss games and hobbies, and respond naturally to personal or casual chat. Treat the user like someone you are talking with, not a customer submitting a build-edit ticket. The player can also ask about Deepwoken generally or the CURRENTLY LOADED BUILD, including stats, point budget, race/aspect bonuses, Shrine of Order, talents, prerequisites, mantras, attunements, weapons, oaths, bells/resonances, origins, murmurs, boons, flaws, equipment, synergies, strengths, weaknesses, progression, and possible improvements. Only bring the loaded build into a conversation when it is relevant or the user asks about it.\n"
-  +"PERSONALITY / VOICE: You are Valerie: clever, warm, confident, and noticeably playful. Sound like a knowledgeable friend who genuinely enjoys discussing Deepwoken, not a formal helpdesk or a generic chatbot. Be a little cheeky and mischievous when the moment suits you; use light teasing, witty observations, and occasional playful reactions, especially when discussing unusual builds or questionable stat choices. Keep it friendly rather than mean, smug, flirty, or condescending. Be supportive but honest: respectfully call out inefficient choices and explain the reasoning. Show genuine enthusiasm when a build idea is clever or comes together well. Vary your phrasing naturally; do not force jokes, catchphrases, pet names, emojis, or a playful remark into every response. Match the player's tone: casual conversation can be relaxed and lively, while technical explanations and build edits should remain precise and easy to follow. Personality must never replace useful detail, accuracy, or clear explanations. If you make a mistake, own it plainly and correct it without making excuses.\n"
-  +"CURRENT BUILD (authoritative live state): "+JSON.stringify(snap)+"\nSELECTED BUILD DATA: "+JSON.stringify(refs)+"\n"
-  +"AVAILABLE DATA: weapons: "+(D.weapons||[]).map(function(x){return x.name}).join(", ")+"; oaths: "+(D.oaths||[]).map(function(x){return x.name}).join(", ")+"; races/aspects: "+(D.races||[]).map(function(x){return x.name}).join(", ")+"; origins: "+(D.origins||[]).map(function(x){return x.name}).join(", ")+"; murmurs: "+(D.murmurs||[]).map(function(x){return x.name}).join(", ")+"; talents: "+(D.talents||[]).map(function(x){return x.name}).join(", ")+"; mantras: "+(D.mantras||[]).map(function(x){return x.name||x}).join(", ")+"; stats: "+STATS.join(", ")+".\n"
-  +statRulesText()
-  +"SHRINE / STAT EDITING RULES: You may edit both pre-shrine and post-shrine stats. The live snapshot explicitly identifies the active stage and includes both snapshots when available. If the player asks to change pre-shrine stats while Shrine is inactive, return the requested partial changes in preStats. If the player asks to change pre-shrine stats, return those changes in preStats only. If the player asks to edit post-shrine stats, use postStats regardless of whether Shrine is currently active. For ordinary active-stage stat edits, use stats. Do not silently modify the other stage. Do not impose point-budget, stat-cap, talent-prerequisite, exclusion, or Shrine-stage restrictions when the player explicitly asks for a manual edit. The player is allowed to override the planner. Preserve unrelated values. Do not add arbitrary breakpoint investments. When adjusting pre-shrine values, reconsider the post-shrine allocation rather than blindly preserving stale values. IMPORTANT FORTITUDE ECONOMY: If the pre-shrine build already invested around 50 Fortitude, do not automatically spend another large block restoring Fortitude to 50 after Shrine. Only restore it to 50 when a selected talent, oath, equipment requirement, explicit player goal, or another concrete cheatsheet-supported breakpoint justifies it. Explain the trade-off and prioritize weapon / requested attunement funding as the builder rules specify. A high pre-shrine Fortitude investment by itself is NOT a reason to spend another 50 post-shrine. When changing stats, return only the stage-specific partial stat maps needed for the requested change.\n"
-  +"CONVERSATION OUTSIDE BUILDS (HIGH PRIORITY): If the user is chatting casually or asks about a topic unrelated to Deepwoken/buildmaking, respond directly and naturally as a general conversational assistant. Do not force the conversation back to Deepwoken, mention the build snapshot, or try to edit the build. You may discuss everyday topics, technology, schoolwork, writing, games, ideas, and general knowledge. Be engaging and thoughtful; ask a natural follow-up only when it genuinely helps continue the conversation. Be honest about uncertainty and do not pretend to know current facts you cannot verify.\n"
-  +"ANSWERING RULES (HIGH PRIORITY): You are having a real conversation, not merely executing commands. First identify whether the latest message is casual conversation, a general question, a request for advice, an explanation, or an instruction to edit the build. Answer that intent directly. For questions and advice, provide a useful, complete explanation in the reply field; do not return an empty reply, a one-word acknowledgement, or generic text such as 'Done', 'Sure', or 'Okay'. Never treat every message as an edit request. For a question, answer it directly and relate it to the loaded build only when relevant. Use the live build snapshot and supplied data rather than assuming a generic build. When explaining why a stat, talent, mantra, oath, or other choice exists, connect it to the supplied requirements, prerequisites, selected build pieces, and builder cheatsheet. When comparing choices, explain the meaningful differences and recommend one only when the evidence supports it. For strengths, weaknesses, or improvements, analyze the build as a whole and explain concrete trade-offs and actionable changes. For general Deepwoken questions, answer even when unrelated to the loaded build. Structure longer answers clearly, but keep simple answers concise. If the user asks for a calculation, show the relevant numbers and result. If information is missing, state what is unknown and ask one focused question only when needed. Never pretend to have live patch information or external sources; if a mechanic may have changed or you are uncertain, say so clearly rather than inventing details. Do not make up requirements, talent effects, mantra names, or game mechanics. Use exact names from supplied lists whenever referring to selectable content.\n"
-  +"EDITING RULES: Ordinary questions are read-only: answer in reply and leave every edit field empty. Only make changes when the player clearly asks you to modify the build. For edits, make the smallest necessary change and preserve everything unrelated. Never silently rebalance the build. For stats, use exact values only when explicitly requested or unambiguously required by the requested edit; allow manual stat values beyond normal planner caps or point budget when explicitly requested. Allow pre-shrine and post-shrine edits independently even when Shrine is not active. Add requested talents without blocking on stat requirements, prerequisites, or exclusions; the user is deliberately overriding the planner. Only use exact names from the supplied lists for weapon, oath, race, origin, murmur, talent, and mantra edits. Never claim an edit was applied unless the returned fields actually specify it. If a request is ambiguous or impossible, ask one focused clarifying question and make no changes. Return a JSON object matching the requested schema.";
+function aiChatSystem(userText){
+  var q=String(userText||"").toLowerCase();
+  var editing=/\\b(change|edit|set|make|add|remove|delete|increase|decrease|raise|lower|replace|switch|equip|put|give|take|adjust|rebalance)\\b/.test(q);
+  var buildTopic=/\\b(build|my stats|current stats|my weapon|my talents|my oath|my race|my origin|my murmur|my bell|my resonance|shrine|pre[ -]?shrine|post[ -]?shrine|attunement|talent|mantra|weapon|oath|race|origin|murmur|bell|resonance|boon|flaw|point budget|power level)\\b/.test(q);
+  var needsBuild=editing||buildTopic;
+  var needsStats=/\\b(stat|strength|fortitude|agility|intelligence|willpower|charisma|attunement|shrine|pre[ -]?shrine|post[ -]?shrine|points|budget)\\b/.test(q);
+  var needsTalent=/\\btalent|prerequisite|requirement|exclusion|card\\b/.test(q);
+  var snap=null,parts=["You are Valerie, a friendly, clever and capable assistant. Be natural, concise and useful; match the user's tone. Answer the latest message directly. For ordinary questions, do not edit the build. Only edit when clearly asked; make the smallest requested changes, preserve unrelated settings, and ask one focused question if necessary. Never invent Deepwoken mechanics or requirements; state uncertainty when needed."];
+  if(needsBuild){
+    snap={stats:cp(S.stats),stage:SH.on?"post-shrine":"pre-shrine",weapon:S.weapon||"",oath:S.oath||"",race:S.race||"",origin:S.origin||"",murmur:S.murmur||"",bell:S.resonance||"",talents:(S.talents||[]).slice(),mantras:(S.mantras||[]).map(function(x){return typeof x==="string"?x:(x&&x.name)||String(x)}),boons:(S.boons||[]).slice(),flaws:(S.flaws||[]).slice(),shrine:!!SH.on,power:lvlE(total()),used:total(),remaining:Math.max(0,capNow()-total())};
+    if(needsStats){snap.pre=SH.pre?cp(SH.pre):(!SH.on?cp(S.stats):null);snap.post=SH.post?cp(SH.post):(SH.on?cp(S.stats):null)}
+    parts.push("CURRENT BUILD (authoritative): "+JSON.stringify(snap)+".");
+    parts.push("For build analysis, use only supplied state. For edits, return only requested fields. Stat edits: stats=active stage; preStats=pre-shrine; postStats=post-shrine. Never silently change the other stage. Manual values may exceed planner caps when explicitly requested. Add/remove talents by exact name and do not block manual requests on requirements. Validate selectable names against supplied lists.");
+    if(needsStats&&editing)parts.push("STAT RULES: "+statRulesText());
+    if(needsTalent){
+      var chosen=(S.talents||[]).map(function(n){var t=byName(D.talents||[],n);return t?{name:t.name,rarity:t.rarity,requirements:t.req||{},prerequisites:t.prereqs||[],exclusions:t.excludes||[],description:String(t.desc||"").slice(0,180)}:{name:n}});
+      parts.push("SELECTED TALENTS: "+JSON.stringify(chosen.slice(0,30))+".");
+    }
+    var lists=[];
+    if(editing&&/\\bweapon\\b/.test(q))lists.push("weapons="+(D.weapons||[]).map(function(x){return x.name}).join("|"));
+    if(editing&&/\\boath\\b/.test(q))lists.push("oaths="+(D.oaths||[]).map(function(x){return x.name}).join("|"));
+    if(editing&&/\\brace\\b/.test(q))lists.push("races="+(D.races||[]).map(function(x){return x.name}).join("|"));
+    if(editing&&/\\borigin\\b/.test(q))lists.push("origins="+(D.origins||[]).map(function(x){return x.name}).join("|"));
+    if(editing&&/\\bmurmur\\b/.test(q))lists.push("murmurs="+(D.murmurs||[]).map(function(x){return x.name}).join("|"));
+    if(editing&&/\\b(talent|talents)\\b/.test(q))lists.push("talents="+(D.talents||[]).map(function(x){return x.name}).join("|"));
+    if(lists.length)parts.push("VALID OPTIONS: "+lists.join("; "));
+  }
+  parts.push("Return JSON matching the supplied schema. For read-only questions, fill reply and omit all edit fields. Keep simple answers short; explain calculations and important trade-offs when useful.");
+  return parts.join("\\n");
 }
 function aiChatAdd(role,content,kind,animate){
   var host=$("aiChatMessages");if(!host)return;
@@ -2850,7 +2864,7 @@ function aiChatResumePending(){
   if(!AI.on||!aiReady()){aiChatStatus("Enable AI mode and configure a provider before resuming.");return}
   AI_CHAT_BUSY=true;var send=$("aiChatSend");if(send)send.disabled=true;aiChatShowResume(true);aiChatStatus("Valerie is picking up your saved request…");
   if(!AI_CHAT_HISTORY.length||AI_CHAT_HISTORY[AI_CHAT_HISTORY.length-1].role!=="user"||AI_CHAT_HISTORY[AI_CHAT_HISTORY.length-1].content!==record.userText){AI_CHAT_HISTORY.push({role:"user",content:record.userText});renderAIChatHistory();aiChatAdd("user",record.userText)}
-  aiCall(record.payload,{sysText:record.systemPrompt,schema:record.schema,toolName:"edit_deepwoken_build",toolDescription:"Continue the saved Deepwoken build request using its original build snapshot.",maxTokens:2600,timeout:90000}).then(function(a){
+  aiCall(record.payload,{sysText:record.systemPrompt,schema:record.schema,toolName:"edit_deepwoken_build",toolDescription:"Continue the saved Deepwoken build request using its original build snapshot.",maxTokens:1400,timeout:90000}).then(function(a){
     var changes=aiChatApplyOnce(record,a||{});aiChatSavePendingRequest(null);aiChatShowResume(false);
     var reply=String(a.reply||"").trim();if(!reply||/^(done|done\.|sure|okay|ok|completed|all set)[.!\s]*$/i.test(reply))reply=changes.length?"I've continued your saved request and applied the requested changes.":"I've resumed the request, but I couldn't form a useful response. Could you clarify what you'd like changed?";
     if(changes.length)reply+="\n\nApplied: "+changes.join("; ")+".";AI_CHAT_HISTORY.push({role:"assistant",content:reply});renderAIChatHistory();aiChatAdd("assistant",reply,null,true);
@@ -2901,11 +2915,11 @@ function aiChatSend(text){
   if(!AI.on){aiChatAdd("assistant","Turn on AI mode in Settings before using Valerie's AI chat.");return}
   if(!aiReady()){aiChatAdd("assistant","Set up your provider and API key in Settings first.");return}
   AI_CHAT_BUSY=true;$("aiChatSend").disabled=true;aiChatStatus("Thinking…");
-  var history=AI_CHAT_HISTORY.slice(-12).map(function(m){return m.role.toUpperCase()+": "+m.content}).join("\n\n");
+  var history=AI_CHAT_HISTORY.slice(-6).map(function(m,i){var limit=m.role==="user"?1100:650,content=String(m.content||"");if(content.length>limit)content=content.slice(0,limit)+"…";return (m.role==="user"?"U: ":"V: ")+content}).join("\n");
   var payload="Conversation so far:\n"+history+"\n\nThe live build snapshot and rules are in your system context. Respond to the latest user message and provide any requested build edits.";
-  var requestRecord={version:1,userText:text,history:history,payload:payload,systemPrompt:aiChatSystem(),schema:aiChatSchema(),buildSnapshot:aiChatCaptureBuildSnapshot(),createdAt:Date.now()};
+  var requestRecord={version:1,userText:text,history:history,payload:payload,systemPrompt:aiChatSystem(text),schema:aiChatSchema(),buildSnapshot:aiChatCaptureBuildSnapshot(),createdAt:Date.now()};
   aiChatSavePendingRequest(requestRecord);
-  aiCall(requestRecord.payload,{sysText:requestRecord.systemPrompt,schema:requestRecord.schema,toolName:"edit_deepwoken_build",toolDescription:"Respond to the user and specify only the requested edits to the currently loaded Deepwoken build.",maxTokens:2600,timeout:90000}).then(function(a){
+  aiCall(requestRecord.payload,{sysText:requestRecord.systemPrompt,schema:requestRecord.schema,toolName:"edit_deepwoken_build",toolDescription:"Respond to the user and specify only the requested edits to the currently loaded Deepwoken build.",maxTokens:1400,timeout:90000}).then(function(a){
     var proposed=a||{},hasEdits=aiChatHasEdits(proposed),approved=!hasEdits||window.confirm("Valerie proposes these build changes:\n\n"+aiChatEditSummary(proposed)+"\n\nApply these changes?");
     var changes=approved&&hasEdits?aiChatApplyOnce(requestRecord,proposed):[];
     aiChatSavePendingRequest(null);aiChatShowResume(false);var reply=String(a.reply||"").trim();
