@@ -2740,8 +2740,8 @@ function aiChatSchema(){
 function aiChatSystem(userText){
   var q=String(userText||"").toLowerCase();
   var editing=/\b(change|edit|set|make|add|remove|delete|increase|decrease|raise|lower|replace|switch|equip|put|give|take|adjust|rebalance)\b/.test(q);
-  var buildTopic=/\b(build|my stats|current stats|my weapon|my talents|my oath|my race|my origin|my murmur|my bell|my resonance|shrine|pre[ -]?shrine|post[ -]?shrine|attunement|talent|mantra|weapon|oath|race|origin|murmur|bell|resonance|boon|flaw|point budget|power level)\b/.test(q);
-  var needsBuild=editing||buildTopic;
+  var buildTopic=/\b(build|stat|strength|fortitude|agility|intelligence|willpower|charisma|my weapon|my talents|my oath|my race|my origin|my murmur|my bell|my resonance|shrine|pre[ -]?shrine|post[ -]?shrine|attunement|talent|mantra|weapon|oath|race|origin|murmur|bell|resonance|boon|flaw|point budget|power level)\b/.test(q);
+  var needsBuild=buildTopic;
   var needsStats=/\b(stat|strength|fortitude|agility|intelligence|willpower|charisma|attunement|shrine|pre[ -]?shrine|post[ -]?shrine|points|budget)\b/.test(q);
   var needsTalent=/\btalent|prerequisite|requirement|exclusion|card\b/.test(q);
   var snap=null,parts=["You are Valerie, a friendly, clever and capable assistant. Be natural, concise and useful; match the user's tone. Answer the latest message directly. For ordinary questions, do not edit the build. Only edit when clearly asked; make the smallest requested changes, preserve unrelated settings, and ask one focused question if necessary. Never invent Deepwoken mechanics or requirements; state uncertainty when needed."];
