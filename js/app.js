@@ -2191,7 +2191,7 @@ document.querySelectorAll("[data-settings-toggle]").forEach(function(toggle){
   });
 });
 /* ---------- AI mode (bring your own key) ---------- */
-var PROV={openai:{label:"OpenAI",model:"gpt-4o-mini",url:"https://api.openai.com/v1/chat/completions",ph:"sk-...",json:true}};
+var PROV={openai:{label:"OpenAI",model:"gpt-4o-mini",url:"https://api.openai.com/v1/chat/completions",ph:"sk-...",json:true},groq:{label:"Groq (Free tier)",model:"openai/gpt-oss-120b",url:"https://api.groq.com/openai/v1/chat/completions",ph:"gsk_...",json:true}};
 var AI={on:false,prov:"openai",cfg:{},busy:false,research:true};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -2408,11 +2408,12 @@ function aiProfilesInit(){
 }
 // The retired provider-add control is not present in the OpenAI-only settings UI.
 function aiLoad(){
-  AI.on=lsGet("dw_ai_on")==="1";AI.prov="openai";
-  var c=cfgOf("openai");c.model=c.model||PROV.openai.model;
+  AI.on=lsGet("dw_ai_on")==="1";var savedProvider=lsGet("dw_ai_prov");
+  AI.prov=savedProvider==="groq"?"groq":"openai";
+  var pv=PROV[AI.prov],c=cfgOf(AI.prov);c.model=c.model||pv.model;
   AI.research=lsGet("dw_ai_research")!=="0";$("aiResearch").checked=AI.research;
-  $("aiOn").checked=AI.on;$("aiKey").value=c.key;$("aiKey").placeholder=PROV.openai.ph;
-  $("aiModel").value=c.model;$("aiRemember").checked=c.remember;
+  $("aiOn").checked=AI.on;$("aiProvider").value=AI.prov;$("aiKey").value=c.key;$("aiKey").placeholder=pv.ph;
+  $("aiModel").value=c.model;$("aiModel").placeholder=pv.model;$("aiRemember").checked=c.remember;
   $("aiForget").hidden=false;$("aiUrlRow").hidden=true;$("aiBudgetRow").hidden=true;
   syncPrompt();
 }
@@ -2461,6 +2462,7 @@ function aiShowModels(ids){
 var KEYFMT={
   anthropic:{re:/^sk-ant-[A-Za-z0-9_-]{20,}$/,hint:"Anthropic keys start with sk-ant-"},
   openai:{re:/^sk-(?!ant-|or-)[A-Za-z0-9_-]{20,}$/,hint:"OpenAI keys start with sk-"},
+  groq:{re:/^gsk_[A-Za-z0-9_-]{20,}$/,hint:"Groq keys start with gsk_"},
   gemini:{re:/^AIza[A-Za-z0-9_-]{30,}$/,hint:"Google keys start with AIza"},
   openrouter:{re:/^sk-or-[A-Za-z0-9_-]{20,}$/,hint:"OpenRouter keys start with sk-or-"},
   groq:{re:/^gsk_[A-Za-z0-9_-]{20,}$/,hint:"Groq keys start with gsk_"}
@@ -2482,14 +2484,14 @@ function aiFind(quiet){
   }).catch(function(e){aiState(quiet?"":("Could not load models: "+(e&&e.message?e.message:"unknown error")),quiet?"":"bad")});
 }
 function aiState(t,cls){var e=$("aiState");e.textContent=t||"";e.className="aistate"+(cls?" "+cls:"")}
-function aiReady(){var c=cfgOf("openai");return !!c.key&&!!(c.model||PROV.openai.model)}
+function aiReady(){var c=cfgOf(AI.prov),pv=PROV[AI.prov];return !!c.key&&!!(c.model||pv.model)}
 function aiSave(){
-  AI.on=$("aiOn").checked;syncPrompt();var c=aiRead();
-  lsSet("dw_ai_on",AI.on?"1":"0");lsSet("dw_ai_prov","openai");
-  if(c.remember&&c.key)lsSet("dw_ai_key_openai",c.key);else lsDel("dw_ai_key_openai");
-  lsSet("dw_ai_model_openai",c.model||PROV.openai.model);
-  if(AI.on&&!aiReady())aiState("AI mode is on, but an OpenAI API key is still needed.","bad");
-  else aiState(AI.on?"Saved. Valerie is connected to OpenAI.":"Saved. AI mode is off.","ok");
+  AI.on=$("aiOn").checked;syncPrompt();var c=aiRead(),pv=PROV[AI.prov];
+  lsSet("dw_ai_on",AI.on?"1":"0");lsSet("dw_ai_prov",AI.prov);
+  if(c.remember&&c.key)lsSet("dw_ai_key_"+AI.prov,c.key);else lsDel("dw_ai_key_"+AI.prov);
+  lsSet("dw_ai_model_"+AI.prov,c.model||pv.model);
+  if(AI.on&&!aiReady())aiState("AI mode is on, but a "+pv.label+" API key is still needed.","bad");
+  else aiState(AI.on?"Saved. Valerie is connected to "+pv.label+".":"Saved. AI mode is off.","ok");
 }
 var AI_STATS=STAT_INFO.filter(function(x){return x.g!=="Trait"}).map(function(x){return x.k});
 function aiSchema(){
@@ -3232,14 +3234,20 @@ $("aiErrDismiss").addEventListener("click",function(){aiClearAlert(true)});
 $("aiHelpBtn").addEventListener("click",function(){var h=$("aiHelp"),o=h.hidden;h.hidden=!o;this.setAttribute("aria-expanded",o?"true":"false")});
 $("aiOn").addEventListener("change",function(){AI.on=this.checked;syncPrompt();lsSet("dw_ai_on",AI.on?"1":"0");aiState(AI.on?"AI mode is on.":"AI mode is off.","ok")});
 $("aiSave").addEventListener("click",aiSave);
+$("aiProvider").addEventListener("change",function(){
+  aiRead();AI.prov=this.value==="groq"?"groq":"openai";var pv=PROV[AI.prov],c=cfgOf(AI.prov);
+  $("aiKey").value=c.key;$("aiKey").placeholder=pv.ph;$("aiModel").value=c.model||pv.model;$("aiModel").placeholder=pv.model;
+  $("aiRemember").checked=c.remember;$("aiForget").hidden=false;
+  aiState("Provider changed to "+pv.label+". Save to use this provider.","ok");
+});
 function saveAIProfiles(){AI_PROFILES.forEach(function(p){var card=document.querySelector(".ai-provider-card[data-profile-id=\""+p.id+"\"]");if(!card)return;var key=card.querySelector('input[type="password"]'),inputs=card.querySelectorAll('input[type="text"]');if(key)p.key=key.value.trim();if(inputs[0])p.model=inputs[0].value.trim();if(inputs[1])p.url=inputs[1].value.trim()});aiProfileSave();AI.on=$("aiOn").checked;lsSet("dw_ai_on",AI.on?"1":"0");syncPrompt();aiState("Provider settings saved. Automatic failover is enabled.","ok")}
 
 $("aiBudget").addEventListener("input",function(){var v=Math.max(1,Math.min(10,Math.round(+this.value||4)));this.value=v;$("aiBudgetValue").textContent=v;lsSet("dw_ai_budget",String(v))});
 $("aiResearch").addEventListener("change",function(){AI.research=this.checked;lsSet("dw_ai_research",AI.research?"1":"0")});
 
 $("aiForget").addEventListener("click",function(){
-  var c=cfgOf("openai");c.key="";c.remember=false;lsDel("dw_ai_key_openai");
-  $("aiKey").value="";$("aiRemember").checked=false;aiState("OpenAI API key cleared. Model setting was kept.","ok");
+  var provider=AI.prov,c=cfgOf(provider);c.key="";c.remember=false;lsDel("dw_ai_key_"+provider);
+  $("aiKey").value="";$("aiRemember").checked=false;aiState(PROV[provider].label+" API key cleared. Model setting was kept.","ok");
 });
 /* rank models: small, fast, non-preview ones first, since those are the most dependable */
 function rankModels(ids){
@@ -3256,11 +3264,11 @@ function rankModels(ids){
 }
 var AUTH_RE=/api key|unauthori|authentication|invalid.*key|incorrect.*key|permission|forbidden|HTTP 40[13]/i;
 function aiAutoTest(autoPick){
-  var c=aiRead();if(!c.key){aiState("Enter an OpenAI API key first.","bad");return}
-  if(autoPick){c.model="gpt-4o-mini";$("aiModel").value=c.model;aiState("Using the default OpenAI model: gpt-4o-mini.","ok");return}
-  AI.busy=true;$("aiTest").disabled=true;aiState("Testing OpenAI connection…");
-  aiCallSingle("Reply with the word ready.",{model:c.model||PROV.openai.model,light:true,timeout:45000})
-    .then(function(){aiState("OpenAI connection successful.","ok")},function(e){aiState("OpenAI test failed: "+(e&&e.message||"unknown error"),"bad")})
+  var provider=AI.prov,pv=PROV[provider],c=aiRead();if(!c.key){aiState("Enter a "+pv.label+" API key first.","bad");return}
+  if(autoPick){c.model=pv.model;$("aiModel").value=c.model;aiState("Using the default "+pv.label+" model: "+c.model+".","ok");return}
+  AI.busy=true;$("aiTest").disabled=true;aiState("Testing "+pv.label+" connection…");
+  aiCallSingle("Reply with the word ready.",{model:c.model||pv.model,light:true,timeout:45000})
+    .then(function(){aiState(pv.label+" connection successful.","ok")},function(e){aiState(pv.label+" test failed: "+(e&&e.message||"unknown error"),"bad")})
     .then(function(){AI.busy=false;$("aiTest").disabled=false});
 }
 $("aiTest").addEventListener("click",function(){if(!AI.busy&&aiKeyOk())aiAutoTest(false)});
