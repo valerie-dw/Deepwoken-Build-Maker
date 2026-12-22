@@ -2880,11 +2880,21 @@ function aiChatDirectCommand(text){
   if(changes.length){render();return changes}return [];
 }
 
+function aiChatHasEdits(a){
+  return !!(Object.keys(a.stats||{}).length||Object.keys(a.preStats||{}).length||Object.keys(a.postStats||{}).length||a.weapon||a.oath||a.race||a.removeRace||a.origin||a.murmur||a.resonance||(a.addTalents||[]).length||(a.removeTalents||[]).length);
+}
+function aiChatEditSummary(a){
+  var parts=[];
+  [["Active stats",a.stats],["Pre-shrine stats",a.preStats],["Post-shrine stats",a.postStats]].forEach(function(x){if(x[1]&&Object.keys(x[1]).length)parts.push(x[0]+": "+Object.keys(x[1]).map(function(k){return nm(k)+" -> "+x[1][k]}).join(", "))});
+  ["weapon","oath","race","origin","murmur","resonance"].forEach(function(k){if(a[k])parts.push(k+": "+a[k])});
+  if(a.removeRace)parts.push("remove current aspect");
+  if((a.addTalents||[]).length)parts.push("add talents: "+a.addTalents.join(", "));
+  if((a.removeTalents||[]).length)parts.push("remove talents: "+a.removeTalents.join(", "));
+  return parts.join("\n");
+}
 function aiChatSend(text){
   text=String(text||"").trim();if(!text||AI_CHAT_BUSY)return;
   AI_CHAT_HISTORY.push({role:"user",content:text});renderAIChatHistory();aiChatAdd("user",text);$("aiChatInput").value="";
-  var direct=null;try{direct=aiChatDirectCommand(text)}catch(commandError){direct=["I couldn't apply that quick command: "+(commandError.message||commandError)]}
-  if(direct!==null){var directReply=direct.length?"Applied: "+direct.join("; ")+".":"That item is already in the requested state.";AI_CHAT_HISTORY.push({role:"assistant",content:directReply});renderAIChatHistory();aiChatAdd("assistant",directReply,null,true);return}
   if(aiChatCooldownRemaining()>0){aiChatCooldownTick();return}
   if(!AI.on){aiChatAdd("assistant","Turn on AI mode in Settings before using Valerie's AI chat.");return}
   if(!aiReady()){aiChatAdd("assistant","Set up your provider and API key in Settings first.");return}
@@ -2894,10 +2904,11 @@ function aiChatSend(text){
   var requestRecord={version:1,userText:text,history:history,payload:payload,systemPrompt:aiChatSystem(),schema:aiChatSchema(),buildSnapshot:aiChatCaptureBuildSnapshot(),createdAt:Date.now()};
   aiChatSavePendingRequest(requestRecord);
   aiCall(requestRecord.payload,{sysText:requestRecord.systemPrompt,schema:requestRecord.schema,toolName:"edit_deepwoken_build",toolDescription:"Respond to the user and specify only the requested edits to the currently loaded Deepwoken build.",maxTokens:2600,timeout:90000}).then(function(a){
-    var changes=aiChatApplyOnce(requestRecord,a||{});
+    var proposed=a||{},hasEdits=aiChatHasEdits(proposed),approved=!hasEdits||window.confirm("Valerie proposes these build changes:\n\n"+aiChatEditSummary(proposed)+"\n\nApply these changes?");
+    var changes=approved&&hasEdits?aiChatApplyOnce(requestRecord,proposed):[];
     aiChatSavePendingRequest(null);aiChatShowResume(false);var reply=String(a.reply||"").trim();
     if(!reply||/^(done|done\.|sure|okay|ok|completed|all set)[.!\s]*$/i.test(reply))reply=changes.length?"I've made the requested change to your loaded build.":"I couldn't form a useful response to that message. Could you rephrase the question or tell me which part of the build you'd like me to look at?";
-    if(changes.length)reply+="\n\nApplied: "+changes.join("; ")+".";else if(Object.keys(a.stats||{}).length||Object.keys(a.preStats||{}).length||Object.keys(a.postStats||{}).length||a.weapon||a.oath||(a.addTalents||[]).length||(a.removeTalents||[]).length||a.removeRace)reply+="\n\nNo changes were applied.";
+    if(changes.length)reply+="\n\nApplied: "+changes.join("; ")+".";else if(hasEdits&&!approved)reply+="\n\nNo changes were applied.";
     AI_CHAT_HISTORY.push({role:"assistant",content:reply});renderAIChatHistory();aiChatAdd("assistant",reply,null,true);
   }).catch(function(e){var msg=e&&e.message?e.message:"Unknown error";aiChatShowResume(true);if(/HTTP (429|503)|rate.?limit|too many requests|overloaded|high traffic|service is busy|service unavailable|temporarily unavailable|capacity exceeded/i.test(msg))aiChatStartCooldown(30);AI_CHAT_HISTORY.push({role:"assistant",content:"I couldn't complete that request: "+msg+" Your original request and build snapshot have been saved so Valerie can resume it.",});renderAIChatHistory();aiChatAdd("assistant","I couldn't complete that request: "+msg+" Your original request and build snapshot have been saved so Valerie can resume it.","error")}).then(function(){AI_CHAT_BUSY=false;aiChatCooldownTick();aiChatShowResume(!!AI_CHAT_PENDING_REQUEST);if(!aiChatCooldownRemaining()&&AI_CHAT_PENDING_REQUEST)aiChatStatus("Your previous request is saved and can be resumed.");else if(!aiChatCooldownRemaining())aiChatStatus("");$("aiChatInput").focus()});
 }
