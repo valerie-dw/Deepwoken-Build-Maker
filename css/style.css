@@ -725,3 +725,8 @@ body>main,main{display:block;width:min(100% - 40px,1440px);max-width:1440px;marg
 #builderLayout{width:100%;max-width:100%;margin-left:auto;margin-right:auto;}
 @media(max-width:900px){body>main,main{width:min(100% - 28px,760px);margin-left:auto!important;margin-right:auto!important;}}
 @media(max-width:560px){body>main,main{width:100%;margin-left:auto!important;margin-right:auto!important;}}
+
+
+/* Center the single visible builder panel on the Stats tab. */
+body[data-tab="build"] #builderLayout .grid{grid-template-columns:minmax(0,min(100%,760px));justify-content:center;}
+body[data-tab="build"] #builderLayout .grid>section{width:100%;max-width:760px;justify-self:center;}
