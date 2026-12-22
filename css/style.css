@@ -742,3 +742,11 @@ main{width:min(calc(100% - 32px),560px);max-width:560px}
 main>.head,main>.sub,main>.prompt,main>#parsed,main>#buildMetaBox,main>.tabs,main>#builderLayout{max-width:520px}
 main>.prompt,main>.tabs,#builderLayout{max-width:520px}
 @media(max-width:900px){main{width:min(calc(100% - 24px),560px)}}
+
+
+/* Group Shrine of Order and all additional shrine options into one shared panel. */
+#shrineScrollWrap{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.07);}
+#shrineScrollWrap>#shrineBox,#shrineScrollWrap>.shrine-extra-box{padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
+#shrineScrollWrap>.shrine-extra-box{margin-top:18px!important;padding-top:16px!important;border-top:1px solid var(--line)!important;}
+#shrineScrollWrap .shrine-subpanel{background:color-mix(in srgb,var(--bg) 38%,var(--panel));}
+@media(max-width:560px){#shrineScrollWrap{padding:12px}}
