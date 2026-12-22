@@ -400,15 +400,15 @@ textarea{width:100%;min-height:260px;font:13px/1.4 ui-monospace,Menlo,Consolas,m
 
 .shrine-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .shrine-title-row h2{margin:0}
-#shrineMoveBtn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:0;font-size:1.15rem;line-height:1}
+
 
 /* Keep every main-page panel and its contents inside the available layout width. */
 main,main *{min-width:0}
 main{width:100%;max-width:512px}
 body[data-width="fit"] main{width:100%;max-width:none}
 .grid,.grid>section,.gpanel,.idbox,.grow,.gcols,.talentLayout,.talentBrowse,.chosen{width:100%;max-width:100%;min-width:0}
-/* Keep the Stats, Talents and Weapon builder column centered when the Shrine is beside it. */
-#builderLayout.shrine-beside .grid{width:100%;max-width:512px;margin-left:auto;margin-right:auto;justify-self:center}
+
+
 .grid>section{overflow:hidden}
 .idbox label,.idbox select,.statgroups,.area,.bfpanel,.bfrow,.gtop,.traits{min-width:0;max-width:100%}
 .statgroups{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
@@ -430,10 +430,10 @@ body[data-width="fit"] main{width:100%;max-width:none}
 #shrineBox .snap button{min-width:0;padding-left:6px;padding-right:6px}
 #shrineBox table{min-width:0}
 @media(max-width:1050px){
-  #builderLayout.shrine-beside{display:grid;grid-template-columns:minmax(0,1fr)}
-  #builderLayout.shrine-beside .grid{grid-column:1;margin:0 auto;width:100%;max-width:512px;justify-self:center}
-  #builderLayout.shrine-beside #shrineScrollWrap{position:static;grid-column:1;width:100%;max-width:512px;margin:20px auto 0;max-height:none;overflow:visible}
-  #builderLayout.shrine-beside #shrineBox{width:100%;max-width:100%;margin:0!important}
+  
+  
+  
+  
   main{padding-left:12px;padding-right:12px}
   #shrineBox{width:100%;margin:20px 0 0}
   .talentLayout{grid-template-columns:minmax(0,1fr)}
@@ -480,7 +480,7 @@ body[data-width="fit"] main{width:100%;max-width:none}
 
 
 
-/* Shrine of Mastery current-build preview */
+
 #masteryPreview{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.66);box-sizing:border-box}
 #masteryPreview.is-open{display:flex}
 #masteryPreview .mastery-dialog{width:min(560px,100%);max-height:min(82vh,720px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.45);box-sizing:border-box}
