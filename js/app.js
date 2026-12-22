@@ -3324,15 +3324,24 @@ function aiAutoTest(autoPick){
 $("aiTest").addEventListener("click",function(){if(!AI.busy&&aiKeyOk())aiAutoTest(false)});
 $("aiAuto").addEventListener("click",function(){if(!AI.busy)aiAutoTest(true)});
 aiLoad();
+var shrinePanelOpen=false;
 function showTab(n){
   document.body.setAttribute("data-tab",n);
   var statsSection=document.querySelector('#builderLayout [data-t="build"]');
   var shrineSection=document.getElementById("shrineScrollWrap");
   if(statsSection&&shrineSection&&shrineSection.parentElement!==statsSection)statsSection.appendChild(shrineSection);
+  var shrineToggle=document.getElementById("shrinePanelToggle");
+  if(statsSection&&shrineSection&&!shrineToggle){
+    shrineToggle=document.createElement("button");shrineToggle.id="shrinePanelToggle";shrineToggle.type="button";shrineToggle.className="ghost shrine-panel-toggle";
+    shrineToggle.textContent="Show Shrine Options";shrineToggle.setAttribute("aria-expanded","false");shrineToggle.setAttribute("aria-controls","shrineScrollWrap");
+    shrineSection.parentNode.insertBefore(shrineToggle,shrineSection);
+    shrineToggle.addEventListener("click",function(){shrinePanelOpen=!shrinePanelOpen;shrineSection.style.setProperty("display",shrinePanelOpen?"block":"none","important");shrineToggle.textContent=shrinePanelOpen?"Hide Shrine Options":"Show Shrine Options";shrineToggle.setAttribute("aria-expanded",shrinePanelOpen?"true":"false")});
+  }
   var talentSection=document.querySelector('#builderLayout [data-t="talents"]');
   var weaponSection=document.querySelector('#builderLayout [data-t="loadout"]');
   if(statsSection)statsSection.style.setProperty("display",n==="build"?"block":"none","important");
-  if(shrineSection)shrineSection.style.setProperty("display",n==="build"?"block":"none","important");
+  if(shrineToggle)shrineToggle.style.setProperty("display",n==="build"?"inline-flex":"none","important");
+  if(shrineSection)shrineSection.style.setProperty("display",n==="build"&&shrinePanelOpen?"block":"none","important");
   if(talentSection)talentSection.style.setProperty("display",n==="talents"?"block":"none","important");
   if(weaponSection)weaponSection.style.setProperty("display",n==="loadout"?"block":"none","important");
   document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-tab")===n?"true":"false")});
