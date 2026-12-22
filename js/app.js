@@ -2915,7 +2915,7 @@ function aiChatSend(text){
   if(!AI.on){aiChatAdd("assistant","Turn on AI mode in Settings before using Valerie's AI chat.");return}
   if(!aiReady()){aiChatAdd("assistant","Set up your provider and API key in Settings first.");return}
   AI_CHAT_BUSY=true;$("aiChatSend").disabled=true;aiChatStatus("Thinking…");
-  var history=AI_CHAT_HISTORY.slice(-6).map(function(m,i){var limit=m.role==="user"?1100:650,content=String(m.content||"");if(content.length>limit)content=content.slice(0,limit)+"…";return (m.role==="user"?"U: ":"V: ")+content}).join("\n");
+  var recent=AI_CHAT_HISTORY.slice(-6);var history=recent.map(function(m,i){var content=String(m.content||""),limit=i===recent.length-1?content.length:(m.role==="user"?500:450);if(content.length>limit)content=content.slice(0,limit)+"…";return (m.role==="user"?"U: ":"V: ")+content}).join("\n");
   var payload="Conversation so far:\n"+history+"\n\nThe live build snapshot and rules are in your system context. Respond to the latest user message and provide any requested build edits.";
   var requestRecord={version:1,userText:text,history:history,payload:payload,systemPrompt:aiChatSystem(text),schema:aiChatSchema(),buildSnapshot:aiChatCaptureBuildSnapshot(),createdAt:Date.now()};
   aiChatSavePendingRequest(requestRecord);
